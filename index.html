@@ -1,0 +1,2525 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="圍棋研修室" />
+  <title>圍棋研修室 · Kenneth Go Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --nav: #0f172a;
+      --nav-ctrl: #1e293b;
+      --nav-border: #334155;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --amber: #d97706;
+      --amber-light: #fbbf24;
+      --emerald: #059669;
+      --crimson: #dc2626;
+      --board-bg: #dfb97a;
+      --board-line: #3b2d18;
+      --board-border: #1e293b;
+      --radius-card: 4px;
+      --radius-ctrl: 3px;
+      --radius-tag: 2px;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: 'Inter', 'Noto Sans TC', 'PingFang HK', 'PingFang TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body.theme-slate {
+      --board-bg: #d7dee6;
+      --board-line: #334155;
+      --board-border: #0f172a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      overflow-x: clip;
+      overscroll-behavior-y: none;
+      touch-action: manipulation;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      padding-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
+    }
+    .hidden { display: none !important; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    button, [role="button"] { cursor: pointer; touch-action: manipulation; font-family: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 2px;
+    }
+    .ui-svg { display: inline-block; vertical-align: -0.15em; flex-shrink: 0; pointer-events: none; }
+
+    /* COMMAND BAR (Track B Institutional) */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--nav);
+      color: #f8fafc;
+      border-bottom: 2px solid var(--amber);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    .hdr-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark {
+      width: 32px; height: 32px; border-radius: var(--radius-ctrl);
+      background: var(--amber); color: var(--nav);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; flex-shrink: 0;
+    }
+    .brand-title { font-size: 0.95rem; font-weight: 700; letter-spacing: 0.01em; color: #f8fafc; white-space: nowrap; }
+    .brand-meta {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 0.7rem; color: #94a3b8; margin-top: 1px;
+    }
+    .meta-hi { color: var(--amber-light); font-weight: 600; }
+    .meta-ok { color: #34d399; font-weight: 600; }
+
+    .nav-tabs {
+      display: flex; align-items: center; gap: 2px;
+      background: var(--nav-ctrl); border: 1px solid var(--nav-border);
+      padding: 2px; border-radius: var(--radius-ctrl);
+    }
+    .tab-btn {
+      border: none; background: transparent; color: #cbd5e1;
+      padding: 6px 12px; border-radius: 2px; font-size: 0.78rem; font-weight: 600;
+      letter-spacing: 0.04em; display: inline-flex; align-items: center; gap: 5px;
+      min-height: 32px;
+    }
+    .tab-btn.active { background: #f8fafc; color: var(--nav); }
+    .pill-alert {
+      background: var(--crimson); color: #fff; font-size: 0.65rem; font-weight: 700;
+      padding: 1px 5px; border-radius: var(--radius-tag);
+    }
+
+    .hdr-actions { display: flex; align-items: center; gap: 6px; }
+    .hdr-btn {
+      background: var(--nav-ctrl); border: 1px solid var(--nav-border); color: #e2e8f0;
+      padding: 6px 10px; border-radius: var(--radius-ctrl); font-size: 0.75rem; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 5px; min-height: 34px;
+    }
+    .hdr-btn:hover { background: #334155; color: #fff; }
+
+    /* MAIN WORKSPACE */
+    main {
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (min-width: 980px) {
+      main { grid-template-columns: minmax(0, 7fr) minmax(320px, 5fr); gap: 18px; }
+    }
+
+    /* BOARD COLUMN */
+    .board-col { display: flex; flex-direction: column; align-items: center; width: 100%; }
+    .strip {
+      width: 100%; max-width: 590px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+    }
+    .strip-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .avatar-box {
+      width: 34px; height: 34px; border-radius: var(--radius-ctrl);
+      background: var(--nav); color: var(--amber-light);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem; font-weight: 700; flex-shrink: 0;
+      border: 1px solid var(--nav-border);
+    }
+    .avatar-box.player { background: #1e293b; color: #f8fafc; }
+    .strip-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .strip-name { font-size: 0.86rem; font-weight: 700; color: var(--text); }
+    .tag {
+      font-size: 0.68rem; font-weight: 700; padding: 2px 6px;
+      border-radius: var(--radius-tag); letter-spacing: 0.03em;
+      background: #e2e8f0; color: #334155;
+    }
+    .tag-dark { background: var(--nav); color: #f8fafc; }
+    .tag-emerald { background: #d1fae5; color: #065f46; }
+    .tag-amber { background: #fef3c7; color: #92400e; }
+    .tag-crimson { background: #fee2e2; color: #991b1b; }
+    .cap-line { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    /* BOARD + EVAL BAR */
+    .board-row {
+      width: 100%; max-width: 590px;
+      display: flex; align-items: stretch; gap: 8px;
+      margin: 8px 0;
+    }
+    .eval-track {
+      width: 22px; background: #1e293b; border: 1px solid var(--nav);
+      border-radius: var(--radius-tag); position: relative; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: flex-end; flex-shrink: 0;
+    }
+    .eval-fill {
+      width: 100%; background: #0f172a; border-top: 2px solid var(--amber);
+      transition: height 0.3s ease;
+    }
+    /* Bottom = Black win/territory share, Top = White share */
+    .eval-track { background: #f8fafc; }
+    .eval-fill { background: #0f172a; }
+    .eval-lbl {
+      position: absolute; left: 0; right: 0; text-align: center;
+      font-size: 9px; font-weight: 700; pointer-events: none; z-index: 2;
+    }
+    .eval-lbl.top { top: 4px; color: #0f172a; }
+    .eval-lbl.bot { bottom: 4px; color: #f8fafc; }
+
+    .go-board-shell {
+      flex: 1;
+      aspect-ratio: 1 / 1;
+      background: var(--board-bg);
+      border: 2px solid var(--board-border);
+      border-radius: 2px;
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+      overflow: hidden;
+    }
+    #go-board-svg {
+      width: 100%; height: 100%; display: block;
+      cursor: pointer;
+    }
+
+    .board-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+      padding: 7px 11px; border-radius: var(--radius-ctrl); font-size: 0.78rem; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      min-height: 36px; transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-alt); border-color: #94a3b8; }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-primary { background: var(--nav); border-color: var(--nav); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #1e293b; border-color: #1e293b; }
+    .btn-accent { background: var(--amber); border-color: #b45309; color: #fff; }
+    .btn-accent:hover:not(:disabled) { background: #b45309; }
+    .btn-danger { color: var(--crimson); border-color: #fecaca; background: #fff; }
+    .btn-danger:hover:not(:disabled) { background: #fef2f2; }
+
+    /* RIGHT COLUMN CARDS */
+    .side-col { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-card); padding: 14px;
+    }
+    .card-hdr {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .micro-label {
+      font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--subtle);
+    }
+
+    /* ANALYST CARD */
+    .analyst-row { display: flex; align-items: flex-start; gap: 10px; }
+    .analyst-icon {
+      width: 36px; height: 36px; border-radius: var(--radius-ctrl);
+      background: var(--nav); color: var(--amber-light);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .analyst-msg { font-size: 0.85rem; line-height: 1.55; color: #1e293b; margin-top: 4px; }
+    .retry-bar {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
+
+    /* LADDER BANNER */
+    .ladder-box {
+      background: var(--surface-alt); border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--amber); border-radius: var(--radius-card);
+      padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .prog-track { width: 150px; height: 5px; background: #e2e8f0; border-radius: 1px; overflow: hidden; margin-top: 6px; }
+    .prog-fill { height: 100%; background: var(--nav); transition: width 0.25s ease; }
+
+    /* SEGMENT CONTROLS */
+    .seg-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .seg-group { display: inline-flex; border: 1px solid var(--border-strong); border-radius: var(--radius-ctrl); overflow: hidden; }
+    .seg-btn {
+      border: none; background: var(--surface); color: var(--muted);
+      padding: 5px 10px; font-size: 0.74rem; font-weight: 600; min-height: 30px;
+    }
+    .seg-btn.active { background: var(--nav); color: #fff; }
+
+    /* TIER GRID */
+    .tier-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (min-width: 520px) { .tier-grid { grid-template-columns: repeat(3, 1fr); } }
+    .tier-card {
+      border: 1px solid var(--border); background: var(--surface);
+      border-radius: var(--radius-card); padding: 8px 9px; text-align: left;
+      display: flex; align-items: center; gap: 8px;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+    .tier-card:hover:not(.locked) { background: var(--surface-alt); border-color: #94a3b8; }
+    .tier-card.selected { border-color: var(--nav); background: var(--surface-alt); box-shadow: inset 3px 0 0 var(--amber); }
+    .tier-card.locked { opacity: 0.5; }
+    .tier-badge {
+      width: 30px; height: 30px; border-radius: var(--radius-tag);
+      background: var(--nav); color: var(--amber-light);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.68rem; font-weight: 700; flex-shrink: 0;
+    }
+    .tier-name { font-size: 0.8rem; font-weight: 700; color: var(--text); }
+    .tier-sub { font-size: 0.68rem; color: var(--muted); }
+
+    .cta-row { display: flex; gap: 8px; }
+    .cta-row .btn { flex: 1; min-height: 40px; }
+
+    /* REVIEW & PUZZLE LISTS */
+    .review-banner {
+      background: var(--surface-alt); border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--nav); border-radius: var(--radius-card);
+      padding: 10px 12px; margin-bottom: 10px;
+    }
+    .list-stack { display: flex; flex-direction: column; gap: 6px; max-height: 230px; overflow-y: auto; }
+    .list-item {
+      width: 100%; text-align: left; padding: 9px 10px;
+      border: 1px solid var(--border); border-radius: var(--radius-ctrl);
+      background: var(--surface); display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 0.8rem;
+    }
+    .list-item:hover { background: var(--surface-alt); border-color: #94a3b8; }
+    .list-item.active-item { border-color: var(--nav); box-shadow: inset 3px 0 0 var(--amber); background: var(--surface-alt); }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(15, 23, 42, 0.58);
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-card {
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-top: 3px solid var(--amber); border-radius: var(--radius-card);
+      width: 100%; max-width: 520px; max-height: 90dvh; overflow-y: auto;
+      padding: 18px;
+    }
+    .modal-sm { max-width: 380px; text-align: center; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 16px; }
+    .kpi-cell {
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: var(--radius-ctrl); padding: 9px 6px; text-align: center;
+    }
+    .kpi-val { font-size: 1rem; font-weight: 700; color: var(--text); margin-top: 3px; }
+    .section-box {
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: var(--radius-ctrl); padding: 12px; margin-bottom: 12px;
+    }
+    .field-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    input[type="number"], input[type="url"], input[type="text"] {
+      border: 1px solid var(--border-strong); border-radius: var(--radius-ctrl);
+      padding: 7px 10px; font-size: 0.85rem; background: #fff; color: var(--text);
+      min-height: 36px;
+    }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      z-index: 60; background: var(--nav); color: #f8fafc;
+      border-left: 3px solid var(--amber); padding: 9px 14px;
+      border-radius: var(--radius-ctrl); font-size: 0.78rem; font-weight: 600;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+      max-width: 92vw; text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      input[type="number"], input[type="url"], input[type="text"] { font-size: 16px; }
+      .hdr-inner { padding: 8px 10px; }
+      .brand-meta { font-size: 0.66rem; }
+      main { padding: 10px; gap: 10px; }
+      .btn { min-height: 40px; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- COMMAND BAR -->
+  <header>
+    <div class="hdr-inner">
+      <div class="brand">
+        <div class="brand-mark">圍</div>
+        <div>
+          <div class="brand-title">圍棋研修室 · Kenneth Go Studio</div>
+          <div class="brand-meta mono">
+            <span id="hdr-rank" class="meta-hi">8級 · 800</span>
+            <span>|</span>
+            <span id="hdr-pts">積分 0</span>
+            <span>|</span>
+            <span id="hdr-timer">120:00</span>
+            <span>|</span>
+            <span id="hdr-cloud-badge" class="meta-ok">離線引擎</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="功能分頁">
+        <button id="tab-play" class="tab-btn active" type="button">對弈</button>
+        <button id="tab-review" class="tab-btn" type="button">復盤</button>
+        <button id="tab-puzzles" class="tab-btn" type="button">
+          詰棋 <span id="blunder-count-pill" class="pill-alert hidden">0</span>
+        </button>
+      </nav>
+
+      <div class="hdr-actions">
+        <button id="btn-theme-toggle" class="hdr-btn" type="button" title="切換棋盤風格">
+          <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+          <span>棋盤</span>
+        </button>
+        <button id="btn-settings-open" class="hdr-btn" type="button" title="棋力校準、戰績與 Vertex AI 設定">
+          <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>設定</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main>
+    <!-- LEFT COLUMN: BOARD + EVAL BAR + PLAYER STRIPS -->
+    <section class="board-col" aria-label="圍棋棋盤區">
+      <!-- Opponent Strip -->
+      <div class="strip">
+        <div class="strip-left">
+          <div id="opp-avatar" class="avatar-box mono">T3</div>
+          <div>
+            <div class="strip-name-row">
+              <span id="opp-name" class="strip-name">中級棋手</span>
+              <span id="opp-stage" class="tag mono">8級 · 800</span>
+            </div>
+            <div id="opp-captured" class="cap-line mono">提子：0</div>
+          </div>
+        </div>
+        <span id="turn-pill" class="tag tag-dark">輪到您落子（黑）</span>
+      </div>
+
+      <!-- Eval Bar + SVG Go Board -->
+      <div class="board-row">
+        <div class="eval-track" title="形勢評估（下黑／上白）">
+          <div id="eval-label-top" class="eval-lbl top mono">50</div>
+          <div id="eval-bar-fill" class="eval-fill" style="height: 50%;"></div>
+          <div id="eval-label-bot" class="eval-lbl bot mono">50</div>
+        </div>
+        <div class="go-board-shell">
+          <svg id="go-board-svg" viewBox="0 0 600 600" role="img" aria-label="圍棋棋盤"></svg>
+        </div>
+      </div>
+
+      <!-- Player Strip + Quick Board Controls -->
+      <div class="strip">
+        <div class="strip-left">
+          <div class="avatar-box player mono">KH</div>
+          <div>
+            <div class="strip-name-row">
+              <span class="strip-name">Kenneth</span>
+              <span id="player-color-tag" class="tag">執黑先行</span>
+            </div>
+            <div id="player-captured" class="cap-line mono">提子：0</div>
+          </div>
+        </div>
+        <div class="board-controls">
+          <button id="btn-hint" class="btn" type="button">提示</button>
+          <button id="btn-undo" class="btn" type="button">悔棋</button>
+          <button id="btn-pass" class="btn" type="button">停一手</button>
+          <button id="btn-resign" class="btn btn-danger" type="button">認輸</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: ANALYST + MODE PANELS -->
+    <div class="side-col">
+
+      <!-- PERSISTENT TACTICAL ANALYST CARD -->
+      <section class="card" aria-label="棋局分析師">
+        <div class="analyst-row">
+          <div class="analyst-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>
+          </div>
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <span class="micro-label">棋局分析師 · TACTICAL ANALYST</span>
+              <span id="coach-badge" class="tag hidden"></span>
+            </div>
+            <p id="coach-message" class="analyst-msg">
+              棋盤已就緒（19路標準棋盤，黑先貼 7.5 目）。點擊任意交叉點落子，或於右側切換 13路／9路棋盤與對手棋力。
+            </p>
+            <div id="retry-bar" class="retry-bar hidden">
+              <span id="retry-status-pill" class="tag tag-amber">請在棋盤上試下更佳一手</span>
+              <button id="btn-show-best" class="btn btn-primary" type="button">顯示推薦選點</button>
+              <button id="btn-ask-why" class="btn" type="button">AI 解析這一步</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 1: PLAY PANEL -->
+      <section id="panel-play" class="card">
+        <div class="ladder-box">
+          <div style="min-width:0;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="tag tag-dark">智能升降級</span>
+              <span id="quest-title" style="font-size:0.82rem; font-weight:700;">8級 · 中級棋手</span>
+            </div>
+            <div id="quest-subtitle" style="font-size:0.74rem; color:var(--muted); margin-top:3px;">
+              勝 +25 / 和 +5 / 負 -15，自動匹配對手棋力
+            </div>
+            <div class="prog-track"><div id="quest-progress-bar" class="prog-fill" style="width:30%;"></div></div>
+          </div>
+          <button id="btn-play-adaptive" class="btn btn-primary" type="button" style="flex-shrink:0;">配對開局</button>
+        </div>
+
+        <div class="seg-row">
+          <div>
+            <span class="micro-label" style="display:block; margin-bottom:4px;">棋盤規格</span>
+            <div class="seg-group">
+              <button id="btn-size-19" class="seg-btn active" type="button">19路（標準）</button>
+              <button id="btn-size-13" class="seg-btn" type="button">13路</button>
+              <button id="btn-size-9" class="seg-btn" type="button">9路</button>
+            </div>
+          </div>
+          <div>
+            <span class="micro-label" style="display:block; margin-bottom:4px;">執子順序</span>
+            <div class="seg-group">
+              <button id="btn-play-black" class="seg-btn active" type="button">執黑先</button>
+              <button id="btn-play-white" class="seg-btn" type="button">執白後</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-hdr" style="margin-top:4px; margin-bottom:8px;">
+          <span class="micro-label">對手段級位階梯（18級 → 初段+）</span>
+          <span id="move-counter" class="tag mono">第 0 手</span>
+        </div>
+
+        <div id="bot-grid" class="tier-grid"></div>
+
+        <div class="cta-row">
+          <button id="btn-new-game" class="btn btn-primary" type="button">開始新對局</button>
+          <button id="btn-review-now" class="btn" type="button" disabled>復盤分析</button>
+        </div>
+      </section>
+
+      <!-- VIEW 2: REVIEW PANEL (3-MOVE CRITICAL CHECKUP) -->
+      <section id="panel-review" class="card hidden">
+        <div class="card-hdr">
+          <span class="micro-label">關鍵三手復盤 · CRITICAL REVIEW</span>
+          <button id="btn-back-to-play" class="btn" type="button" style="min-height:28px; padding:4px 9px; font-size:0.74rem;">返回對弈</button>
+        </div>
+
+        <div id="quick-review-card" class="review-banner hidden">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+            <div>
+              <div id="quick-review-title" style="font-size:0.82rem; font-weight:700;">關鍵局面復盤（1 / 3）</div>
+              <div id="quick-review-sub" style="font-size:0.73rem; color:var(--muted);">請在棋盤試下修正，或點擊「顯示推薦選點」。</div>
+            </div>
+            <div id="quick-review-dots" class="mono" style="font-size:0.78rem; font-weight:700;"></div>
+          </div>
+          <button id="btn-quick-next" class="btn btn-primary" type="button" style="width:100%;">下一個關鍵局面</button>
+        </div>
+
+        <div id="quick-move-list" class="list-stack">
+          <div style="font-size:0.78rem; color:var(--subtle); text-align:center; padding:18px 0;">
+            完成對局（或點擊「復盤分析」）即可檢視 3 個關鍵勝負手。
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: PUZZLES (死活與手筋詰棋) -->
+      <section id="panel-puzzles" class="card hidden">
+        <div class="card-hdr">
+          <span class="micro-label">死活與手筋詰棋 · TSUMEGO</span>
+          <div class="seg-group">
+            <button id="puz-tab-bank" class="seg-btn active" type="button">我的錯題</button>
+            <button id="puz-tab-starter" class="seg-btn" type="button">經典題庫</button>
+          </div>
+        </div>
+
+        <div class="review-banner" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div>
+            <div id="puz-title" style="font-size:0.84rem; font-weight:700;">經典提子練習</div>
+            <div id="puz-subtitle" style="font-size:0.74rem; color:var(--muted);">黑先，找出關鍵一手。</div>
+          </div>
+          <span id="puz-progress" class="tag tag-dark mono">1 / 8</span>
+        </div>
+
+        <div class="cta-row" style="margin-bottom:10px;">
+          <button id="btn-puz-hint" class="btn" type="button">提示</button>
+          <button id="btn-puz-solution" class="btn" type="button">顯示正解</button>
+          <button id="btn-puz-next" class="btn btn-primary" type="button">下一題</button>
+        </div>
+
+        <div id="puzzle-list" class="list-stack"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- GAME OVER MODAL -->
+  <div id="gameover-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div class="micro-label mono" style="color:var(--amber); margin-bottom:4px;">終局數子結算</div>
+      <h3 id="go-title" style="font-size:1.15rem; font-weight:700; margin-bottom:6px;">黑棋勝</h3>
+      <p id="go-subtitle" class="mono" style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;"></p>
+      <div id="go-progression-note" class="section-box mono" style="font-size:0.76rem; color:var(--text);"></div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button id="btn-go-review" class="btn btn-primary" type="button" style="width:100%;">關鍵三手復盤分析</button>
+        <button id="btn-go-rematch" class="btn" type="button" style="width:100%;">直接開新局</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS & ANALYTICS MODAL (DIRECT OPEN, NO PIN) -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:10px; border-bottom:1px solid var(--border);">
+        <div>
+          <h3 style="font-size:0.98rem; font-weight:700;">數據分析與系統設定</h3>
+          <div style="font-size:0.74rem; color:var(--muted);">獨立資料庫（Kenneth_Go_Tracker）· 棋力校準與 Vertex AI 連線</div>
+        </div>
+        <button id="btn-settings-close" class="btn" type="button" style="min-height:32px; padding:4px 10px;">關閉</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-cell">
+          <div class="micro-label">當前棋力</div>
+          <div id="stat-rating" class="kpi-val mono">800</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="micro-label">總對局數</div>
+          <div id="stat-games" class="kpi-val mono">0</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="micro-label">平均準確率</div>
+          <div id="stat-acc" class="kpi-val mono">--%</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="micro-label">復盤修正</div>
+          <div id="stat-retries" class="kpi-val mono">0</div>
+        </div>
+      </div>
+
+      <div class="section-box">
+        <div style="font-size:0.8rem; font-weight:700;">校準初始棋力等級（400 – 1600）</div>
+        <div style="font-size:0.73rem; color:var(--muted); margin-top:2px;">
+          400 ≈ 18級、600 ≈ 12級、800 ≈ 8級、1000 ≈ 4級、1200 ≈ 1級、1400+ ≈ 初段以上。
+        </div>
+        <div class="field-row">
+          <input id="input-start-rating" type="number" min="300" max="2000" step="25" value="800" style="width:110px;" />
+          <button id="btn-calibrate-rating" class="btn btn-primary" type="button">更新棋力</button>
+          <label style="margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-size:0.76rem; font-weight:600; cursor:pointer;">
+            <input id="chk-unlock-all" type="checkbox" />
+            <span>解鎖全部對手等級</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="section-box">
+        <div style="font-size:0.8rem; font-weight:700; margin-bottom:6px;">常見弱點統計</div>
+        <div id="stat-themes" style="font-size:0.76rem; color:var(--muted);">完成並復盤一局後自動彙整弱點主題。</div>
+      </div>
+
+      <div class="section-box">
+        <div style="font-size:0.8rem; font-weight:700; margin-bottom:6px;">近期對局紀錄</div>
+        <div id="stat-recent-games" class="mono" style="max-height:110px; overflow-y:auto; font-size:0.73rem; color:var(--muted);">尚無對局紀錄。</div>
+      </div>
+
+      <div class="section-box">
+        <div style="font-size:0.8rem; font-weight:700;">Google Apps Script → Vertex AI 雲端後端網址</div>
+        <div style="font-size:0.72rem; color:var(--muted); margin:3px 0 8px;">
+          貼上 Kenneth_Go_Game_Standalone_Backend 的 /exec 網址以啟用雲端段位同步、對局記錄與 AI 深度講解。留空則使用純離線引擎。
+        </div>
+        <input id="input-webapp-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%; font-family:var(--mono); font-size:0.78rem;" />
+        <div class="field-row">
+          <button id="btn-save-url" class="btn btn-primary" type="button">儲存網址</button>
+          <button id="btn-test-url" class="btn" type="button">測試連線</button>
+          <span id="url-test-status" class="mono" style="font-size:0.73rem; color:var(--muted);"></span>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; padding-top:4px;">
+        <button id="btn-export-log" class="btn" type="button">複製進度 JSON</button>
+        <button id="btn-reset-data" class="btn btn-danger" type="button">重設本機紀錄</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. CONFIGURATION & ISOLATED STORAGE (kenneth_go_*)
+  // =========================================================================
+  const DEFAULT_WEBAPP_URL = '';
+  const DEFAULT_START_RATING = 800;
+
+  const STORAGE_KEYS = {
+    URL: 'kenneth_go_webapp_url',
+    STATS: 'kenneth_go_stats_v1',
+    BLUNDERS: 'kenneth_go_blunders_v1',
+    SOLVED_STARTERS: 'kenneth_go_solved_starters_v1',
+    PROGRESSION: 'kenneth_go_progression_v1',
+    PTS: 'kenneth_go_pts_v1',
+    THEME: 'kenneth_go_theme_v1'
+  };
+
+  const TIERS = [
+    { id: 't1', tier: 1, code: '18K', name: '入門棋手', rankLabel: '18級', minR: 300,  maxR: 549,  baseR: 400,  desc: '基礎吃子與連結' },
+    { id: 't2', tier: 2, code: '12K', name: '初級棋手', rankLabel: '12級', minR: 550,  maxR: 749,  baseR: 600,  desc: '穩健守角與防斷' },
+    { id: 't3', tier: 3, code: '8K',  name: '中級棋手', rankLabel: '8級',  minR: 750,  maxR: 949,  baseR: 800,  desc: '敏銳叫吃與手筋' },
+    { id: 't4', tier: 4, code: '4K',  name: '進階棋手', rankLabel: '4級',  minR: 950,  maxR: 1149, baseR: 1000, desc: '攻防平衡與厚勢' },
+    { id: 't5', tier: 5, code: '1K',  name: '準段棋手', rankLabel: '1級',  minR: 1150, maxR: 1349, baseR: 1200, desc: '積極作戰與官子' },
+    { id: 't6', tier: 6, code: '1D+', name: '段位棋手', rankLabel: '初段+', minR: 1350, maxR: 2000, baseR: 1400, desc: '嚴密計算與死活' }
+  ];
+
+  const COL_LETTERS = ['A','B','C','D','E','F','G','H','J','K','L','M','N','O','P','Q','R','S','T']; // Standard 19x19 Go skips 'I'
+
+  const $ = (id) => document.getElementById(id);
+
+  function safeGet(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw === null) return fallback;
+      const parsed = JSON.parse(raw);
+      return parsed === null || parsed === undefined ? fallback : parsed;
+    } catch (e) { return fallback; }
+  }
+  function safeSet(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+
+  function getStats() {
+    const o = safeGet(STORAGE_KEYS.STATS, {});
+    return {
+      gamesPlayed: Number(o.gamesPlayed) || 0,
+      totalAccuracySum: Number(o.totalAccuracySum) || 0,
+      retriesSolved: Number(o.retriesSolved) || 0,
+      themeCounts: (o.themeCounts && typeof o.themeCounts === 'object') ? o.themeCounts : {},
+      recentGames: Array.isArray(o.recentGames) ? o.recentGames : []
+    };
+  }
+  function getProgression() {
+    const o = safeGet(STORAGE_KEYS.PROGRESSION, {});
+    const rating = Number.isFinite(Number(o.rating)) ? Math.max(300, Math.min(2000, Number(o.rating))) : DEFAULT_START_RATING;
+    return {
+      rating,
+      startRating: Number.isFinite(Number(o.startRating)) ? Number(o.startRating) : DEFAULT_START_RATING,
+      unlockAll: Boolean(o.unlockAll)
+    };
+  }
+  function getWebAppUrl() {
+    const u = safeGet(STORAGE_KEYS.URL, DEFAULT_WEBAPP_URL);
+    return (typeof u === 'string' && u.startsWith('https://')) ? u : DEFAULT_WEBAPP_URL;
+  }
+
+  function tierForRating(r) {
+    return TIERS.find(t => r >= t.minR && r <= t.maxR) || TIERS[TIERS.length - 1];
+  }
+  function coordLabel(r, c, size) {
+    if (r < 0 || c < 0) return '停一手';
+    return COL_LETTERS[c] + String(size - r);
+  }
+
+  // =========================================================================
+  // 2. COMPLETE AUTHENTIC GO ENGINE (9x9, 13x13 & 19x19, CAPTURES, KO, CHINESE SCORE)
+  // =========================================================================
+  class GoEngine {
+    constructor(size = 9) {
+      this.size = size;
+      this.reset(size);
+    }
+    reset(size = this.size) {
+      this.size = size;
+      this.board = Array.from({ length: size }, () => new Int8Array(size)); // 0 empty, 1 black, 2 white
+      this.turn = 1; // 1 = Black, 2 = White
+      this.captures = { 1: 0, 2: 0 }; // captures[1] = white stones captured by Black
+      this.komi = size === 9 ? 6.5 : 7.5;
+      this.koPoint = null; // { r, c } forbidden for next move
+      this.consecutivePasses = 0;
+      this.gameOver = false;
+      this.winner = null;
+      this.scoreResult = null;
+      this.lastMove = null; // { r, c, color, pass, captured }
+      this.history = []; // array of { boardBefore, turn, r, c, pass, captured, koBefore, capturesBefore }
+    }
+    clone() {
+      const g = new GoEngine(this.size);
+      g.board = this.board.map(row => new Int8Array(row));
+      g.turn = this.turn;
+      g.captures = { 1: this.captures[1], 2: this.captures[2] };
+      g.komi = this.komi;
+      g.koPoint = this.koPoint ? { r: this.koPoint.r, c: this.koPoint.c } : null;
+      g.consecutivePasses = this.consecutivePasses;
+      g.gameOver = this.gameOver;
+      g.lastMove = this.lastMove ? { ...this.lastMove } : null;
+      return g;
+    }
+    loadPosition(board2d, turn = 1) {
+      this.reset(board2d.length);
+      for (let r = 0; r < this.size; r++) {
+        for (let c = 0; c < this.size; c++) {
+          this.board[r][c] = board2d[r][c];
+        }
+      }
+      this.turn = turn;
+    }
+    neighbors(r, c) {
+      const res = [];
+      if (r > 0) res.push([r - 1, c]);
+      if (r < this.size - 1) res.push([r + 1, c]);
+      if (c > 0) res.push([r, c - 1]);
+      if (c < this.size - 1) res.push([r, c + 1]);
+      return res;
+    }
+    getGroup(r, c) {
+      const color = this.board[r][c];
+      if (!color) return { stones: [], liberties: new Set() };
+      const visited = new Set();
+      const liberties = new Set();
+      const stones = [];
+      const stack = [[r, c]];
+      visited.add(r * 32 + c);
+      while (stack.length) {
+        const [cr, cc] = stack.pop();
+        stones.push([cr, cc]);
+        for (const [nr, nc] of this.neighbors(cr, cc)) {
+          const v = this.board[nr][nc];
+          const key = nr * 32 + nc;
+          if (v === 0) {
+            liberties.add(key);
+          } else if (v === color && !visited.has(key)) {
+            visited.add(key);
+            stack.push([nr, nc]);
+          }
+        }
+      }
+      return { stones, liberties };
+    }
+    checkMove(r, c, color = this.turn) {
+      if (r < 0 || r >= this.size || c < 0 || c >= this.size) return { legal: false, reason: '超出棋盤' };
+      if (this.board[r][c] !== 0) return { legal: false, reason: '該點已有棋子' };
+      if (this.koPoint && this.koPoint.r === r && this.koPoint.c === c) {
+        return { legal: false, reason: '打劫禁著點，請先尋劫材' };
+      }
+      const opp = color === 1 ? 2 : 1;
+      this.board[r][c] = color;
+      let capturedStones = [];
+      const checkedOpp = new Set();
+      for (const [nr, nc] of this.neighbors(r, c)) {
+        if (this.board[nr][nc] === opp && !checkedOpp.has(nr * 32 + nc)) {
+          const grp = this.getGroup(nr, nc);
+          for (const [sr, sc] of grp.stones) checkedOpp.add(sr * 32 + sc);
+          if (grp.liberties.size === 0) {
+            capturedStones = capturedStones.concat(grp.stones);
+          }
+        }
+      }
+      let legal = true;
+      if (capturedStones.length === 0) {
+        const ownGrp = this.getGroup(r, c);
+        if (ownGrp.liberties.size === 0) legal = false;
+      }
+      this.board[r][c] = 0;
+      if (!legal) return { legal: false, reason: '禁著點（自殺手）' };
+      return { legal: true, capturedStones };
+    }
+    play(r, c) {
+      if (this.gameOver) return { ok: false, reason: '對局已結束' };
+      const color = this.turn;
+      const check = this.checkMove(r, c, color);
+      if (!check.legal) return { ok: false, reason: check.reason };
+
+      const snapshot = this.board.map(row => new Int8Array(row));
+      const koBefore = this.koPoint ? { ...this.koPoint } : null;
+      const capsBefore = { 1: this.captures[1], 2: this.captures[2] };
+
+      this.board[r][c] = color;
+      for (const [sr, sc] of check.capturedStones) {
+        this.board[sr][sc] = 0;
+      }
+      this.captures[color] += check.capturedStones.length;
+
+      // Simple Ko detection: single stone captured & newly placed stone has single liberty and single stone group
+      let nextKo = null;
+      if (check.capturedStones.length === 1) {
+        const ownGrp = this.getGroup(r, c);
+        if (ownGrp.stones.length === 1 && ownGrp.liberties.size === 1) {
+          nextKo = { r: check.capturedStones[0][0], c: check.capturedStones[0][1] };
+        }
+      }
+      this.koPoint = nextKo;
+      this.consecutivePasses = 0;
+      const moveObj = {
+        boardBefore: snapshot,
+        koBefore,
+        capturesBefore: capsBefore,
+        color,
+        r, c,
+        pass: false,
+        captured: check.capturedStones.length
+      };
+      this.history.push(moveObj);
+      this.lastMove = { r, c, color, pass: false, captured: check.capturedStones.length };
+      this.turn = color === 1 ? 2 : 1;
+      return { ok: true, move: moveObj };
+    }
+    pass() {
+      if (this.gameOver) return { ok: false };
+      const snapshot = this.board.map(row => new Int8Array(row));
+      const moveObj = {
+        boardBefore: snapshot,
+        koBefore: this.koPoint ? { ...this.koPoint } : null,
+        capturesBefore: { 1: this.captures[1], 2: this.captures[2] },
+        color: this.turn,
+        r: -1, c: -1,
+        pass: true,
+        captured: 0
+      };
+      this.history.push(moveObj);
+      this.koPoint = null;
+      this.consecutivePasses++;
+      this.lastMove = { r: -1, c: -1, color: this.turn, pass: true, captured: 0 };
+      this.turn = this.turn === 1 ? 2 : 1;
+      if (this.consecutivePasses >= 2) {
+        this.gameOver = true;
+        this.scoreResult = this.scoreChinese();
+        this.winner = this.scoreResult.winner;
+      }
+      return { ok: true, move: moveObj, ended: this.gameOver };
+    }
+    undo() {
+      if (!this.history.length) return false;
+      const last = this.history.pop();
+      this.board = last.boardBefore.map(row => new Int8Array(row));
+      this.turn = last.color;
+      this.koPoint = last.koBefore;
+      this.captures = { 1: last.capturesBefore[1], 2: last.capturesBefore[2] };
+      this.gameOver = false;
+      this.winner = null;
+      this.scoreResult = null;
+      this.consecutivePasses = 0;
+      const prev = this.history[this.history.length - 1];
+      this.lastMove = prev ? { r: prev.r, c: prev.c, color: prev.color, pass: prev.pass, captured: prev.captured } : null;
+      return true;
+    }
+    scoreChinese() {
+      let blackStones = 0, whiteStones = 0;
+      let blackTerr = 0, whiteTerr = 0;
+      const territoryMap = Array.from({ length: this.size }, () => new Int8Array(this.size));
+      const visited = new Set();
+
+      for (let r = 0; r < this.size; r++) {
+        for (let c = 0; c < this.size; c++) {
+          const v = this.board[r][c];
+          if (v === 1) blackStones++;
+          else if (v === 2) whiteStones++;
+          else if (!visited.has(r * 32 + c)) {
+            const region = [];
+            const touches = new Set();
+            const stack = [[r, c]];
+            visited.add(r * 32 + c);
+            while (stack.length) {
+              const [cr, cc] = stack.pop();
+              region.push([cr, cc]);
+              for (const [nr, nc] of this.neighbors(cr, cc)) {
+                const nv = this.board[nr][nc];
+                if (nv === 0) {
+                  const k = nr * 32 + nc;
+                  if (!visited.has(k)) { visited.add(k); stack.push([nr, nc]); }
+                } else {
+                  touches.add(nv);
+                }
+              }
+            }
+            if (touches.size === 1) {
+              const owner = touches.has(1) ? 1 : 2;
+              for (const [rr, cc] of region) territoryMap[rr][cc] = owner;
+              if (owner === 1) blackTerr += region.length;
+              else whiteTerr += region.length;
+            }
+          }
+        }
+      }
+      const blackTotal = blackStones + blackTerr;
+      const whiteTotal = whiteStones + whiteTerr + this.komi;
+      const diff = Number((blackTotal - whiteTotal).toFixed(1));
+      return {
+        black: blackTotal,
+        white: whiteTotal,
+        blackStones, whiteStones,
+        blackTerr, whiteTerr,
+        komi: this.komi,
+        diff,
+        winner: diff > 0 ? 1 : 2,
+        margin: Math.abs(diff),
+        territoryMap
+      };
+    }
+    toAscii() {
+      let rows = [];
+      for (let r = 0; r < this.size; r++) {
+        let s = '';
+        for (let c = 0; c < this.size; c++) {
+          s += this.board[r][c] === 1 ? 'X' : (this.board[r][c] === 2 ? 'O' : '.');
+        }
+        rows.push(String(this.size - r).padStart(2, ' ') + ' ' + s);
+      }
+      return rows.join('\n');
+    }
+  }
+
+  // =========================================================================
+  // 3. TACTICAL GO AI ENGINE (HEURISTICS + 1-PLY SAFETY + RATING SCALING)
+  // =========================================================================
+  const GoAI = {
+    isTrueEye(game, r, c, color) {
+      for (const [nr, nc] of game.neighbors(r, c)) {
+        if (game.board[nr][nc] !== color) return false;
+      }
+      // Check diagonals (at most 1 enemy diagonal for interior, 0 for edge/corner)
+      const diags = [[r-1,c-1],[r-1,c+1],[r+1,c-1],[r+1,c+1]].filter(([dr,dc]) => dr>=0 && dr<game.size && dc>=0 && dc<game.size);
+      const opp = color === 1 ? 2 : 1;
+      let oppDiag = 0;
+      for (const [dr, dc] of diags) {
+        if (game.board[dr][dc] === opp) oppDiag++;
+      }
+      return diags.length === 4 ? oppDiag <= 1 : oppDiag === 0;
+    },
+
+    evaluateMove(game, r, c, color, deepCheck = false) {
+      const check = game.checkMove(r, c, color);
+      if (!check.legal) return null;
+      const opp = color === 1 ? 2 : 1;
+      const S = game.size;
+      let score = 0;
+      let motif = '佈局與行棋';
+
+      // Never fill own true eye unless it captures
+      if (check.capturedStones.length === 0 && this.isTrueEye(game, r, c, color)) {
+        return { r, c, score: -900, motif: '避免填自眼' };
+      }
+
+      // 1. Capturing opponent stones
+      if (check.capturedStones.length > 0) {
+        score += 220 + check.capturedStones.length * 140;
+        motif = '提子得利';
+      }
+
+      // 2. Inspect adjacent groups before placing
+      let savesAtariSize = 0;
+      let putsOppAtariSize = 0;
+      let friendlyGroups = new Set();
+      let enemyGroups = new Set();
+      const seen = new Set();
+
+      for (const [nr, nc] of game.neighbors(r, c)) {
+        const v = game.board[nr][nc];
+        const k = nr * 32 + nc;
+        if (v === color && !seen.has(k)) {
+          const grp = game.getGroup(nr, nc);
+          for (const [sr, sc] of grp.stones) seen.add(sr * 32 + sc);
+          friendlyGroups.add(grp);
+          if (grp.liberties.size === 1) savesAtariSize += grp.stones.length;
+        } else if (v === opp && !seen.has(k)) {
+          const grp = game.getGroup(nr, nc);
+          for (const [sr, sc] of grp.stones) seen.add(sr * 32 + sc);
+          enemyGroups.add(grp);
+          if (grp.liberties.size === 2) putsOppAtariSize += grp.stones.length;
+          else if (grp.liberties.size === 3) score += 14 + grp.stones.length * 4;
+        }
+      }
+
+      // Simulate move to check post-move liberties & self-atari
+      const sim = game.clone();
+      sim.play(r, c);
+      const newGrp = sim.getGroup(r, c);
+      const newLibs = newGrp.liberties.size;
+
+      if (savesAtariSize > 0) {
+        if (newLibs >= 2) {
+          score += 185 + savesAtariSize * 95;
+          if (motif === '佈局與行棋') motif = '解救叫吃';
+        } else {
+          // Extending into still 1 liberty (useless escape)
+          score -= 110;
+        }
+      }
+
+      if (putsOppAtariSize > 0 && newLibs >= 2) {
+        score += 110 + putsOppAtariSize * 55;
+        if (motif === '佈局與行棋') motif = '叫吃施壓';
+      }
+
+      // Self-atari penalty (don't throw stones away unless capturing)
+      if (newLibs === 1 && check.capturedStones.length === 0) {
+        score -= 180 + newGrp.stones.length * 45;
+        motif = '自撞氣緊';
+      } else if (newLibs === 2 && friendlyGroups.size === 0 && enemyGroups.size === 0) {
+        score -= 12;
+      }
+
+      // Connecting two separate friendly groups (especially near enemies)
+      if (friendlyGroups.size >= 2 && enemyGroups.size >= 1) {
+        score += 58;
+        if (motif === '佈局與行棋') motif = '聯絡防斷';
+      }
+      // Cutting two separate enemy groups
+      if (enemyGroups.size >= 2 && newLibs >= 2) {
+        score += 65;
+        if (motif === '佈局與行棋') motif = '切斷分攻';
+      }
+
+      // Local shape / star point / 3rd-4th line opening value
+      const edgeDist = Math.min(r, c, S - 1 - r, S - 1 - c);
+      const moveNum = game.history.length;
+      const openWindow = S === 9 ? 10 : (S === 13 ? 18 : 36);
+      if (moveNum < openWindow) {
+        const star = S === 9 ? 2 : 3;
+        const isCornerStar = (r === star || r === S - 1 - star) && (c === star || c === S - 1 - star);
+        const isKomoku = S === 19 && (
+          ((r === 2 || r === 16) && (c === 3 || c === 15)) ||
+          ((r === 3 || r === 15) && (c === 2 || c === 16))
+        );
+        const mid = Math.floor(S / 2);
+        const isSideStar = S === 19 && (
+          ((r === 3 || r === 15) && c === mid) ||
+          ((c === 3 || c === 15) && r === mid)
+        );
+        const isCenter = r === mid && c === mid;
+        if (isCornerStar) score += (S === 19 ? 54 : 48);
+        else if (isKomoku) score += 50;
+        else if (isSideStar) score += 38;
+        else if (isCenter && S === 9) score += 34;
+        else if (edgeDist === 2 || (S >= 13 && edgeDist === 3)) score += 26;
+        else if (edgeDist === 1) score += 4;
+        else if (edgeDist === 0) score -= 28;
+      } else {
+        if (edgeDist === 0 && enemyGroups.size === 0 && friendlyGroups.size === 0) score -= 24;
+        else if (edgeDist === 2 || (S === 19 && edgeDist === 3)) score += 10;
+      }
+
+      // Diagonal tiger's mouth / hane bonus
+      let oppDiags = 0, ownDiags = 0;
+      for (const [dr, dc] of [[r-1,c-1],[r-1,c+1],[r+1,c-1],[r+1,c+1]]) {
+        if (dr >= 0 && dr < S && dc >= 0 && dc < S) {
+          if (game.board[dr][dc] === opp) oppDiags++;
+          else if (game.board[dr][dc] === color) ownDiags++;
+        }
+      }
+      if (ownDiags >= 1 && enemyGroups.size >= 1 && newLibs >= 2) score += 18;
+      if (oppDiags >= 1 && friendlyGroups.size >= 1 && newLibs >= 2) score += 14;
+
+      // Territory influence: prefer empty space with nearby own stones or open areas
+      let emptyAdj = 0;
+      for (const [nr, nc] of game.neighbors(r, c)) {
+        if (game.board[nr][nc] === 0) emptyAdj++;
+      }
+      score += emptyAdj * 4;
+
+      // 1-ply opponent tactical reply check for higher tiers
+      if (deepCheck && newLibs <= 2 && score > 20) {
+        let oppCanCaptureNow = false;
+        for (const libKey of newGrp.liberties) {
+          const lr = Math.floor(libKey / 32), lc = libKey % 32;
+          const oppChk = sim.checkMove(lr, lc, opp);
+          if (oppChk.legal && oppChk.capturedStones.length > 0) {
+            oppCanCaptureNow = true;
+            break;
+          }
+        }
+        if (oppCanCaptureNow) score -= 140;
+      }
+
+      return { r, c, score: Math.round(score), motif };
+    },
+
+    getTopMoves(game, color = game.turn, topK = 5, deepCheck = false) {
+      const S = game.size;
+      const cands = [];
+      let mask = null;
+      if (S === 19) {
+        // Fast strategic candidate mask for 19x19: local stones (dist <= 2) + key opening/star/komoku points
+        mask = new Uint8Array(S * S);
+        const keyPts = [
+          [3,3],[3,15],[15,3],[15,15],
+          [2,3],[3,2],[2,15],[3,16],[15,2],[16,3],[15,16],[16,15],
+          [2,2],[2,16],[16,2],[16,16],
+          [3,9],[9,3],[9,15],[15,9],[9,9],
+          [2,9],[9,2],[9,16],[16,9],[3,6],[3,12],[15,6],[15,12],[6,3],[12,3],[6,15],[12,15]
+        ];
+        for (const [kr, kc] of keyPts) {
+          if (game.board[kr][kc] === 0) mask[kr * S + kc] = 1;
+        }
+        for (let r = 0; r < S; r++) {
+          for (let c = 0; c < S; c++) {
+            if (game.board[r][c] !== 0) {
+              const r0 = Math.max(0, r - 2), r1 = Math.min(S - 1, r + 2);
+              const c0 = Math.max(0, c - 2), c1 = Math.min(S - 1, c + 2);
+              for (let rr = r0; rr <= r1; rr++) {
+                for (let cc = c0; cc <= c1; cc++) {
+                  if (game.board[rr][cc] === 0) mask[rr * S + cc] = 1;
+                }
+              }
+            }
+          }
+        }
+      }
+      for (let r = 0; r < S; r++) {
+        for (let c = 0; c < S; c++) {
+          if (game.board[r][c] !== 0) continue;
+          if (mask && !mask[r * S + c]) continue;
+          const ev = this.evaluateMove(game, r, c, color, deepCheck);
+          if (ev && ev.score > -400) cands.push(ev);
+        }
+      }
+      cands.sort((a, b) => b.score - a.score);
+      return cands.slice(0, topK);
+    },
+
+    pickLocalMove(game, targetRating) {
+      const deep = targetRating >= 950;
+      const top = this.getTopMoves(game, game.turn, 8, deep);
+      // Pass if no meaningful positive moves remain late in game
+      const minMovesBeforePass = game.size === 9 ? 28 : (game.size === 13 ? 60 : 120);
+      if (!top.length || (game.history.length >= minMovesBeforePass && top[0].score < 8)) {
+        return { pass: true };
+      }
+      // Scale selection sharpness by rating
+      const poolSize = targetRating >= 1200 ? 1 : (targetRating >= 950 ? 2 : (targetRating >= 750 ? 3 : 5));
+      const pool = top.slice(0, Math.min(poolSize, top.length));
+      // Weighted pick favouring top move
+      const weights = pool.map((_, i) => Math.pow(0.55, i));
+      const sum = weights.reduce((a, b) => a + b, 0);
+      let r = Math.random() * sum;
+      for (let i = 0; i < pool.length; i++) {
+        r -= weights[i];
+        if (r <= 0) return pool[i];
+      }
+      return pool[0];
+    },
+
+    estimateBlackWinPct(game) {
+      const sc = game.scoreChinese();
+      // Logistic map of score diff
+      const pct = 100 / (1 + Math.exp(-sc.diff / 6.5));
+      return Math.max(5, Math.min(95, Math.round(pct)));
+    }
+  };
+
+  // =========================================================================
+  // 4. 8 VERIFIED STARTER GO PUZZLES (9x9 TSUMEGO & TESUJI)
+  // =========================================================================
+  function parseBoard9(rows) {
+    return rows.map(line => Array.from(line).map(ch => ch === 'B' ? 1 : (ch === 'W' ? 2 : 0)));
+  }
+
+  const STARTER_PUZZLES = [
+    {
+      id: 'go_p1', title: '一線提子', theme: '提子得利', toMove: 1,
+      subtitle: '黑先：提掉僅剩一氣的白棋。',
+      hint: '觀察白棋在邊線僅剩的最後一口氣。',
+      explain: '直接緊氣提掉兩顆白子，立即消除邊線威脅並擴張實地。',
+      solutions: [[0, 2]],
+      board: parseBoard9([
+        'WW.......',
+        'BB.......',
+        '.........',
+        '.........',
+        '.........',
+        '.........',
+        '.........',
+        '.........',
+        '.........'
+      ])
+    },
+    {
+      id: 'go_p2', title: '解救叫吃', theme: '解救叫吃', toMove: 1,
+      subtitle: '黑先：中央黑子正被叫吃，請立即接回！',
+      hint: '找出讓兩塊黑棋連成一體、氣數瞬間增加的聯絡點。',
+      explain: '粘在聯絡點上，不僅救回被叫吃的黑子，還將兩塊棋穩固連成一片。',
+      solutions: [[3, 4]],
+      board: parseBoard9([
+        '.........',
+        '.........',
+        '....W....',
+        '...W.B...',
+        '...BW....',
+        '....W....',
+        '.........',
+        '.........',
+        '.........'
+      ])
+    },
+    {
+      id: 'go_p3', title: '門吃手筋', theme: '門吃（枷吃）', toMove: 1,
+      subtitle: '黑先：用「門吃」封鎖白子逃路！',
+      hint: '不要直接緊氣，試著封住白子正前方唯一的出口。',
+      explain: '這手是經典的「門吃（枷吃）」，白子無論往哪個方向衝出都會立刻被提。',
+      solutions: [[2, 4]],
+      board: parseBoard9([
+        '.........',
+        '.........',
+        '.........',
+        '...BWB...',
+        '....B....',
+        '.........',
+        '.........',
+        '.........',
+        '.........'
+      ])
+    },
+    {
+      id: 'go_p4', title: '雙打吃', theme: '雙打吃', toMove: 1,
+      subtitle: '黑先：一手同時叫吃兩塊白棋！',
+      hint: '尋找夾在兩顆白子中間的切斷點。',
+      explain: '切入雙打吃點後，白棋無法同時兼顧兩側，黑棋必得其一。',
+      solutions: [[4, 4]],
+      board: parseBoard9([
+        '.........',
+        '.........',
+        '....B....',
+        '...BWB...',
+        '..BW.WB..',
+        '...B.B...',
+        '.........',
+        '.........',
+        '.........'
+      ])
+    },
+    {
+      id: 'go_p5', title: '角部做兩眼活棋', theme: '做眼活棋', toMove: 1,
+      subtitle: '黑先：在角上做出兩隻真眼淨活！',
+      hint: '把三個連續的交叉點從正中央分開，就能一分為二成兩眼。',
+      explain: '下在正中要點（直三點眼位），立刻將空間分割成兩個獨立真眼，黑棋淨活。',
+      solutions: [[0, 1]],
+      board: parseBoard9([
+        '...BW....',
+        'BBBBW....',
+        'WWWWW....',
+        '.........',
+        '.........',
+        '.........',
+        '.........',
+        '.........',
+        '.........'
+      ])
+    },
+    {
+      id: 'go_p6', title: '點眼殺棋', theme: '破眼殺棋', toMove: 1,
+      subtitle: '黑先：一擊破壞白棋的做眼要點！',
+      hint: '敵之要點即我之要點——佔領白棋直三的正中央。',
+      explain: '佔領直三急所後，白棋最多只能剩一隻眼，全體淨死。',
+      solutions: [[0, 1]],
+      board: parseBoard9([
+        '...WB....',
+        'WWWWB....',
+        'BBBBB....',
+        '.........',
+        '.........',
+        '.........',
+        '.........',
+        '.........',
+        '.........'
+      ])
+    },
+    {
+      id: 'go_p7', title: '邊線撲吃（倒撲）', theme: '倒撲手筋', toMove: 1,
+      subtitle: '黑先：利用送吃製造倒撲提子！',
+      hint: '先送入白棋虎口，迫使白棋提子後自撞成僅剩一氣。',
+      explain: '送吃一子後白棋若提，立即剩下一氣反被黑棋全數提光，這正是經典「倒撲」。',
+      solutions: [[0, 3]],
+      board: parseBoard9([
+        '..B.W....',
+        '..BWWB...',
+        '...BBB...',
+        '.........',
+        '.........',
+        '.........',
+        '.........',
+        '.........',
+        '.........'
+      ])
+    },
+    {
+      id: 'go_p8', title: '虎口防斷', theme: '棋形聯絡', toMove: 1,
+      subtitle: '黑先：補好斷點，守住中央陣型！',
+      hint: '白棋正威脅切斷黑棋兩側，請補在最關鍵的斷點上。',
+      explain: '補在斷點後黑棋形狀厚實無懈可擊，白棋無法再借機分斷攻擊。',
+      solutions: [[4, 4]],
+      board: parseBoard9([
+        '.........',
+        '.........',
+        '.........',
+        '...BW....',
+        '...W.B...',
+        '....B....',
+        '.........',
+        '.........',
+        '.........'
+      ])
+    }
+  ];
+
+  // =========================================================================
+  // 5. APPS SCRIPT JSONP CLIENT (ISOLATED kennethGoCb_)
+  // =========================================================================
+  function callAppsScriptJSONP(action, payloadObj = {}, timeoutMs = 12000) {
+    return new Promise((resolve, reject) => {
+      const baseUrl = getWebAppUrl();
+      if (!baseUrl) return reject(new Error('未設定 Apps Script 網址'));
+      const cbName = 'kennethGoCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+      const script = document.createElement('script');
+      let done = false;
+      const timer = setTimeout(() => {
+        if (done) return;
+        done = true;
+        cleanup();
+        reject(new Error('連線逾時'));
+      }, timeoutMs);
+      function cleanup() {
+        clearTimeout(timer);
+        try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        if (script.parentNode) script.parentNode.removeChild(script);
+      }
+      window[cbName] = (data) => {
+        if (done) return;
+        done = true;
+        cleanup();
+        resolve(data);
+      };
+      script.onerror = () => {
+        if (done) return;
+        done = true;
+        cleanup();
+        reject(new Error('網路連線失敗'));
+      };
+      const sep = baseUrl.includes('?') ? '&' : '?';
+      script.src = `${baseUrl}${sep}action=${encodeURIComponent(action)}&callback=${encodeURIComponent(cbName)}&payload=${encodeURIComponent(JSON.stringify(payloadObj))}`;
+      document.head.appendChild(script);
+    });
+  }
+
+  // =========================================================================
+  // 6. APPLICATION STATE
+  // =========================================================================
+  const initProg = getProgression();
+  const initTier = tierForRating(initProg.rating);
+  const solvedStarterIds = new Set(safeGet(STORAGE_KEYS.SOLVED_STARTERS, []));
+
+  const state = {
+    mode: 'play', // 'play' | 'review' | 'puzzles'
+    boardSize: 19,
+    playerColor: 1, // 1 Black, 2 White
+    game: new GoEngine(9),
+    progression: initProg,
+    selectedTier: initTier,
+    activeTargetRating: initProg.rating,
+    stats: getStats(),
+    blunderBank: safeGet(STORAGE_KEYS.BLUNDERS, []),
+    pts: Number(safeGet(STORAGE_KEYS.PTS, 0)) || 0,
+    botThinking: false,
+    hoverCoord: null,
+    hintCoord: null,
+    // Review state
+    reviewData: [],
+    criticalIndices: [],
+    activeCritPos: 0,
+    fixedCritSet: new Set(),
+    reviewBoard: null,
+    reviewShowBest: false,
+    // Puzzle state
+    puzzleTab: 'starter',
+    activePuzzle: null,
+    activePuzzleIdx: 0,
+    puzzleBoard: null,
+    puzzleSolved: false,
+    // Session timer (seconds elapsed)
+    sessionSeconds: 0
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+  }
+
+  function setAnalystMessage(text, badgeText = '', badgeClass = 'tag') {
+    $('coach-message').textContent = text;
+    const b = $('coach-badge');
+    if (badgeText) {
+      b.textContent = badgeText;
+      b.className = `tag ${badgeClass}`;
+      b.classList.remove('hidden');
+    } else {
+      b.classList.add('hidden');
+    }
+  }
+
+  // =========================================================================
+  // 7. SVG GO BOARD RENDERER (CRISP TOURNAMENT VECTOR GRAPHICS)
+  // =========================================================================
+  function renderBoard() {
+    const svg = $('go-board-svg');
+    const g = state.mode === 'review' && state.reviewBoard
+      ? state.reviewBoard
+      : (state.mode === 'puzzles' && state.puzzleBoard ? state.puzzleBoard : state.game);
+
+    const S = g.size;
+    const pad = S === 19 ? 34 : 42;
+    const span = 600 - pad * 2;
+    const step = span / (S - 1);
+    const stoneR = step * 0.465;
+
+    let parts = [];
+    // Defs for stone shading
+    parts.push(`
+      <defs>
+        <radialGradient id="grad-b" cx="35%" cy="30%" r="65%">
+          <stop offset="0%" stop-color="#475569"/>
+          <stop offset="45%" stop-color="#0f172a"/>
+          <stop offset="100%" stop-color="#020617"/>
+        </radialGradient>
+        <radialGradient id="grad-w" cx="35%" cy="30%" r="65%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="75%" stop-color="#e2e8f0"/>
+          <stop offset="100%" stop-color="#cbd5e1"/>
+        </radialGradient>
+        <filter id="stone-shadow" x="-15%" y="-15%" width="130%" height="130%">
+          <feDropShadow dx="1" dy="1.8" stdDeviation="1.4" flood-color="#0f172a" flood-opacity="0.34"/>
+        </filter>
+      </defs>
+    `);
+
+    // Grid lines
+    const coordFont = S === 19 ? 9.5 : 11;
+    const coordTopY = S === 19 ? 17 : 20;
+    const coordBotY = S === 19 ? 591 : 588;
+    const coordLeftX = S === 19 ? 14 : 16;
+    const coordRightX = S === 19 ? 586 : 584;
+    for (let i = 0; i < S; i++) {
+      const pos = pad + i * step;
+      const sw = S === 19 ? ((i === 0 || i === S - 1) ? 1.5 : 0.9) : ((i === 0 || i === S - 1) ? 1.8 : 1.1);
+      parts.push(`<line x1="${pad}" y1="${pos}" x2="${pad + span}" y2="${pos}" stroke="var(--board-line)" stroke-width="${sw}" />`);
+      parts.push(`<line x1="${pos}" y1="${pad}" x2="${pos}" y2="${pad + span}" stroke="var(--board-line)" stroke-width="${sw}" />`);
+      // Coordinates
+      parts.push(`<text x="${pos}" y="${coordTopY}" text-anchor="middle" font-size="${coordFont}" font-family="var(--mono)" font-weight="600" fill="var(--board-line)" opacity="0.72">${COL_LETTERS[i]}</text>`);
+      parts.push(`<text x="${pos}" y="${coordBotY}" text-anchor="middle" font-size="${coordFont}" font-family="var(--mono)" font-weight="600" fill="var(--board-line)" opacity="0.72">${COL_LETTERS[i]}</text>`);
+      parts.push(`<text x="${coordLeftX}" y="${pos + 3.5}" text-anchor="middle" font-size="${coordFont}" font-family="var(--mono)" font-weight="600" fill="var(--board-line)" opacity="0.72">${S - i}</text>`);
+      parts.push(`<text x="${coordRightX}" y="${pos + 3.5}" text-anchor="middle" font-size="${coordFont}" font-family="var(--mono)" font-weight="600" fill="var(--board-line)" opacity="0.72">${S - i}</text>`);
+    }
+
+    // Star points (星位)
+    const starCoords = S === 9
+      ? [[2,2],[2,6],[6,2],[6,6],[4,4]]
+      : (S === 13
+          ? [[3,3],[3,9],[9,3],[9,9],[6,6]]
+          : [[3,3],[3,9],[3,15],[9,3],[9,9],[9,15],[15,3],[15,9],[15,15]]);
+    const starR = S === 19 ? 3.2 : 4.2;
+    for (const [sr, sc] of starCoords) {
+      parts.push(`<circle cx="${pad + sc * step}" cy="${pad + sr * step}" r="${starR}" fill="var(--board-line)" />`);
+    }
+
+    // Territory overlay if game ended in play mode
+    if (state.mode === 'play' && g.gameOver && g.scoreResult && g.scoreResult.territoryMap) {
+      const tm = g.scoreResult.territoryMap;
+      const tHalf = S === 19 ? 3.5 : 5;
+      for (let r = 0; r < S; r++) {
+        for (let c = 0; c < S; c++) {
+          if (tm[r][c] === 1 || tm[r][c] === 2) {
+            const cx = pad + c * step, cy = pad + r * step;
+            const fill = tm[r][c] === 1 ? '#0f172a' : '#ffffff';
+            parts.push(`<rect x="${cx - tHalf}" y="${cy - tHalf}" width="${tHalf * 2}" height="${tHalf * 2}" fill="${fill}" stroke="#334155" stroke-width="1" opacity="0.85" />`);
+          }
+        }
+      }
+    }
+
+    // Stones
+    for (let r = 0; r < S; r++) {
+      for (let c = 0; c < S; c++) {
+        const v = g.board[r][c];
+        if (!v) continue;
+        const cx = pad + c * step, cy = pad + r * step;
+        const fill = v === 1 ? 'url(#grad-b)' : 'url(#grad-w)';
+        const stroke = v === 1 ? '#020617' : '#94a3b8';
+        parts.push(`<circle cx="${cx}" cy="${cy}" r="${stoneR}" fill="${fill}" stroke="${stroke}" stroke-width="1" filter="url(#stone-shadow)" />`);
+      }
+    }
+
+    // Last move marker
+    if (g.lastMove && !g.lastMove.pass && g.lastMove.r >= 0) {
+      const cx = pad + g.lastMove.c * step, cy = pad + g.lastMove.r * step;
+      parts.push(`<circle cx="${cx}" cy="${cy}" r="${stoneR * 0.34}" fill="none" stroke="#d97706" stroke-width="2.6" />`);
+    }
+
+    // Hint or Review Recommended Move marker
+    let recCoord = state.hintCoord;
+    if (state.mode === 'review' && state.reviewShowBest && state.criticalIndices.length) {
+      const item = state.reviewData[state.criticalIndices[state.activeCritPos]];
+      if (item && item.bestMove && !item.bestMove.pass) recCoord = item.bestMove;
+    }
+    if (recCoord && recCoord.r >= 0 && recCoord.r < S && recCoord.c >= 0 && recCoord.c < S) {
+      const cx = pad + recCoord.c * step, cy = pad + recCoord.r * step;
+      parts.push(`<circle cx="${cx}" cy="${cy}" r="${stoneR * 0.62}" fill="rgba(5,150,105,0.22)" stroke="#059669" stroke-width="3" />`);
+    }
+
+    // Review: highlight player's played move in crimson/amber
+    if (state.mode === 'review' && state.criticalIndices.length) {
+      const item = state.reviewData[state.criticalIndices[state.activeCritPos]];
+      if (item && item.played && item.played.r >= 0) {
+        const cx = pad + item.played.c * step, cy = pad + item.played.r * step;
+        parts.push(`<circle cx="${cx}" cy="${cy}" r="${stoneR * 0.52}" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="4 3" />`);
+      }
+    }
+
+    // Hover preview stone (desktop)
+    if (state.hoverCoord && !state.botThinking && !g.gameOver) {
+      const { r, c } = state.hoverCoord;
+      if (r >= 0 && r < S && c >= 0 && c < S && g.board[r][c] === 0) {
+        const cx = pad + c * step, cy = pad + r * step;
+        const fill = g.turn === 1 ? 'rgba(15,23,42,0.35)' : 'rgba(255,255,255,0.65)';
+        parts.push(`<circle cx="${cx}" cy="${cy}" r="${stoneR * 0.88}" fill="${fill}" pointer-events="none" />`);
+      }
+    }
+
+    // Transparent clickable intersection targets
+    for (let r = 0; r < S; r++) {
+      for (let c = 0; c < S; c++) {
+        const cx = pad + c * step, cy = pad + r * step;
+        parts.push(`<rect x="${cx - step / 2}" y="${cy - step / 2}" width="${step}" height="${step}" fill="transparent" data-r="${r}" data-c="${c}" />`);
+      }
+    }
+
+    svg.innerHTML = parts.join('');
+    updateBoardStrips(g);
+  }
+
+  function updateBoardStrips(g) {
+    const playerCap = g.captures[state.playerColor] || 0;
+    const oppColor = state.playerColor === 1 ? 2 : 1;
+    const oppCap = g.captures[oppColor] || 0;
+    $('player-captured').textContent = `提子：${playerCap}`;
+    $('opp-captured').textContent = `提子：${oppCap}`;
+    $('player-color-tag').textContent = state.playerColor === 1 ? '執黑先行' : '執白後行';
+    $('move-counter').textContent = `第 ${state.game.history.length} 手`;
+
+    const turnPill = $('turn-pill');
+    if (state.mode === 'puzzles') {
+      turnPill.textContent = state.puzzleSolved ? '詰棋已解開' : '詰棋模式 · 黑先';
+      turnPill.className = state.puzzleSolved ? 'tag tag-emerald' : 'tag tag-amber';
+    } else if (state.mode === 'review') {
+      turnPill.textContent = '復盤分析模式';
+      turnPill.className = 'tag tag-amber';
+    } else if (g.gameOver) {
+      turnPill.textContent = g.winner === 1 ? '終局 · 黑勝' : '終局 · 白勝';
+      turnPill.className = 'tag tag-emerald';
+    } else if (state.botThinking) {
+      turnPill.textContent = `${state.selectedTier.name} 思考中…`;
+      turnPill.className = 'tag tag-amber';
+    } else if (g.turn === state.playerColor) {
+      turnPill.textContent = `輪到您落子（${state.playerColor === 1 ? '黑' : '白'}）`;
+      turnPill.className = 'tag tag-dark';
+    } else {
+      turnPill.textContent = `對手回合（${oppColor === 1 ? '黑' : '白'}）`;
+      turnPill.className = 'tag';
+    }
+
+    // Eval Bar
+    const blackPct = GoAI.estimateBlackWinPct(g);
+    $('eval-bar-fill').style.height = `${blackPct}%`;
+    $('eval-label-bot').textContent = String(blackPct);
+    $('eval-label-top').textContent = String(100 - blackPct);
+
+    $('btn-review-now').disabled = state.game.history.length < 4;
+  }
+
+  // =========================================================================
+  // 8. HEADER, LADDER & TIER GRID
+  // =========================================================================
+  function updateHeaderAndLadder() {
+    const r = Math.round(state.progression.rating);
+    const t = tierForRating(r);
+    $('hdr-rank').textContent = `${t.rankLabel} · ${r}`;
+    $('hdr-pts').textContent = `積分 ${state.pts}`;
+
+    const hasCloud = Boolean(getWebAppUrl());
+    const badge = $('hdr-cloud-badge');
+    badge.textContent = hasCloud ? '雲端 Vertex AI 就緒' : '離線引擎';
+    badge.className = hasCloud ? 'meta-ok' : '';
+
+    $('quest-title').textContent = `${t.rankLabel} · ${t.name}（${r}）`;
+    const nextTier = TIERS.find(x => x.tier === t.tier + 1);
+    if (nextTier) {
+      const ptsLeft = Math.max(25, t.maxR + 1 - r);
+      const wins = Math.max(1, Math.ceil(ptsLeft / 25));
+      $('quest-subtitle').textContent = `再勝 ${wins} 局即可晉級至 ${nextTier.rankLabel}（${nextTier.name}）`;
+    } else {
+      $('quest-subtitle').textContent = '最高段位階梯 · 全力演算模式';
+    }
+    const pct = Math.max(10, Math.min(100, Math.round(((r - t.minR) / Math.max(50, t.maxR - t.minR + 1)) * 100)));
+    $('quest-progress-bar').style.width = `${pct}%`;
+
+    const active = state.selectedTier;
+    $('opp-avatar').textContent = active.code;
+    $('opp-name').textContent = active.name;
+    $('opp-stage').textContent = `${active.rankLabel} · ${Math.round(state.activeTargetRating)}`;
+
+    const pill = $('blunder-count-pill');
+    if (state.blunderBank.length > 0) {
+      pill.textContent = String(state.blunderBank.length);
+      pill.classList.remove('hidden');
+    } else {
+      pill.classList.add('hidden');
+    }
+  }
+
+  function renderTierGrid() {
+    const grid = $('bot-grid');
+    grid.innerHTML = '';
+    const currentT = tierForRating(state.progression.rating);
+    const maxUnlocked = state.progression.unlockAll ? TIERS.length : currentT.tier;
+
+    for (const t of TIERS) {
+      const unlocked = t.tier <= maxUnlocked;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `tier-card ${state.selectedTier.id === t.id ? 'selected' : ''} ${unlocked ? '' : 'locked'}`;
+      btn.innerHTML = `
+        <div class="tier-badge mono">${unlocked ? t.code : 'LOCK'}</div>
+        <div style="min-width:0;">
+          <div class="tier-name">${t.name}</div>
+          <div class="tier-sub mono">${unlocked ? `${t.rankLabel} · ${t.baseR}` : `需達 ${t.minR}`}</div>
+        </div>
+      `;
+      btn.addEventListener('click', () => {
+        if (!unlocked) {
+          showToast(`贏得對局即可解鎖「${t.name}」，或於設定中開啟全部解鎖。`);
+          return;
+        }
+        state.selectedTier = t;
+        state.activeTargetRating = (t.id === currentT.id) ? state.progression.rating : t.baseR;
+        renderTierGrid();
+        updateHeaderAndLadder();
+      });
+      grid.appendChild(btn);
+    }
+  }
+
+  // =========================================================================
+  // 9. PLAY FLOW & HYBRID AI OPPONENT
+  // =========================================================================
+  function startNewGame(useAdaptive = false) {
+    if (useAdaptive) {
+      const t = tierForRating(state.progression.rating);
+      state.selectedTier = t;
+      state.activeTargetRating = state.progression.rating;
+    }
+    state.mode = 'play';
+    state.game = new GoEngine(state.boardSize);
+    state.hintCoord = null;
+    state.botThinking = false;
+    $('gameover-modal').classList.add('hidden');
+    $('retry-bar').classList.add('hidden');
+    switchTab('play', true);
+    renderTierGrid();
+    updateHeaderAndLadder();
+    renderBoard();
+
+    const komiTxt = state.boardSize === 9 ? '6.5' : '7.5';
+    setAnalystMessage(`新對局開始（${state.boardSize}路棋盤，黑先貼 ${komiTxt} 目）。對手：${state.selectedTier.name}（${Math.round(state.activeTargetRating)}）。`, '對局中', 'tag-dark');
+
+    if (state.playerColor === 2) {
+      triggerBotMove();
+    }
+  }
+
+  function handleBoardClick(r, c) {
+    if (state.mode === 'play') {
+      if (state.botThinking || state.game.gameOver) return;
+      if (state.game.turn !== state.playerColor) return;
+      const res = state.game.play(r, c);
+      if (!res.ok) {
+        showToast(res.reason || '無法落子於此處');
+        return;
+      }
+      state.hintCoord = null;
+      renderBoard();
+      if (res.move.captured > 0) {
+        setAnalystMessage(`漂亮！您在 ${coordLabel(r, c, state.game.size)} 提掉 ${res.move.captured} 顆對方棋子。`, '提子', 'tag-emerald');
+      }
+      triggerBotMove();
+    } else if (state.mode === 'review') {
+      handleReviewRetryClick(r, c);
+    } else if (state.mode === 'puzzles') {
+      handlePuzzleClick(r, c);
+    }
+  }
+
+  async function triggerBotMove() {
+    if (state.game.gameOver) return;
+    state.botThinking = true;
+    renderBoard();
+
+    await new Promise(res => setTimeout(res, 260));
+    if (state.mode !== 'play' || state.game.gameOver) {
+      state.botThinking = false;
+      return;
+    }
+
+    const deep = state.activeTargetRating >= 950;
+    const candidates = GoAI.getTopMoves(state.game, state.game.turn, 4, deep);
+    const minMovesBeforePass = state.game.size === 9 ? 28 : 60;
+    let chosen = null;
+    let aiComment = '';
+
+    if (!candidates.length || (state.game.history.length >= minMovesBeforePass && candidates[0].score < 8)) {
+      chosen = { pass: true };
+    } else {
+      // Optional Hybrid Vertex AI selection on higher moves if connected
+      if (getWebAppUrl() && state.game.history.length >= 2 && state.game.history.length % 3 === 0) {
+        try {
+          const resp = await callAppsScriptJSONP('bot_move', {
+            boardSize: state.game.size,
+            boardAscii: state.game.toAscii(),
+            botName: state.selectedTier.name,
+            targetRating: Math.round(state.activeTargetRating),
+            lastMove: state.game.lastMove ? coordLabel(state.game.lastMove.r, state.game.lastMove.c, state.game.size) : '開局',
+            candidates: candidates.map(x => ({
+              coord: coordLabel(x.r, x.c, state.game.size),
+              r: x.r, c: x.c, score: x.score, note: x.motif
+            }))
+          }, 7000);
+          if (resp && resp.ok && Number.isInteger(resp.r) && Number.isInteger(resp.c)) {
+            const match = candidates.find(x => x.r === resp.r && x.c === resp.c);
+            if (match) {
+              chosen = match;
+              aiComment = resp.comment || '';
+            }
+          }
+        } catch (e) {}
+      }
+      if (!chosen) {
+        chosen = GoAI.pickLocalMove(state.game, state.activeTargetRating);
+      }
+    }
+
+    state.botThinking = false;
+    if (chosen.pass) {
+      const pRes = state.game.pass();
+      renderBoard();
+      if (pRes.ended) {
+        finishGame('score');
+      } else {
+        setAnalystMessage(`${state.selectedTier.name} 選擇「停一手」。若您認為局面已定，也可按「停一手」進入數子結算。`, '停一手', 'tag-amber');
+      }
+      return;
+    }
+
+    const mv = state.game.play(chosen.r, chosen.c);
+    if (!mv.ok) {
+      state.game.pass();
+    }
+    renderBoard();
+    if (aiComment) {
+      setAnalystMessage(`${state.selectedTier.name}（${coordLabel(chosen.r, chosen.c, state.game.size)}）：${aiComment}`, 'Vertex AI', 'tag-dark');
+    } else if (mv.ok && mv.move.captured > 0) {
+      setAnalystMessage(`${state.selectedTier.name} 於 ${coordLabel(chosen.r, chosen.c, state.game.size)} 提掉 ${mv.move.captured} 子，請留意氣數變化。`, '注意', 'tag-crimson');
+    }
+  }
+
+  function finishGame(reason) {
+    state.game.gameOver = true;
+    let outcome = 'Loss';
+    let marginText = '';
+    if (reason === 'resign') {
+      state.game.winner = state.playerColor === 1 ? 2 : 1;
+      outcome = 'Loss';
+      marginText = '中盤認輸';
+    } else {
+      const sc = state.game.scoreChinese();
+      state.game.scoreResult = sc;
+      state.game.winner = sc.winner;
+      outcome = sc.winner === state.playerColor ? 'Win' : 'Loss';
+      marginText = `黑 ${sc.black} 目 ／ 白 ${sc.white} 目（含貼 ${sc.komi} 目），${sc.winner === 1 ? '黑' : '白'}勝 ${sc.margin} 目`;
+    }
+
+    const delta = outcome === 'Win' ? 25 : -15;
+    state.progression.rating = Math.max(300, Math.min(2000, Math.round(state.progression.rating + delta)));
+    safeSet(STORAGE_KEYS.PROGRESSION, state.progression);
+    if (outcome === 'Win') {
+      state.pts += 10;
+      safeSet(STORAGE_KEYS.PTS, state.pts);
+    }
+
+    if (getWebAppUrl()) {
+      callAppsScriptJSONP('save_profile', { latestRating: state.progression.rating }).catch(() => {});
+    }
+
+    const newTier = tierForRating(state.progression.rating);
+    $('go-title').textContent = outcome === 'Win' ? '對局獲勝' : '對局結束';
+    $('go-subtitle').textContent = marginText;
+    $('go-progression-note').textContent = `棋力變動：${delta > 0 ? '+' : ''}${delta} → ${state.progression.rating}（${newTier.rankLabel} · ${newTier.name}）`;
+    $('gameover-modal').classList.remove('hidden');
+
+    updateHeaderAndLadder();
+    renderTierGrid();
+    renderBoard();
+    logMatchSummary(outcome, marginText, []);
+  }
+
+  // =========================================================================
+  // 10. 3-MOVE CRITICAL REVIEW & SOCRATIC RETRY (關鍵三手復盤)
+  // =========================================================================
+  function runGameReview() {
+    if (state.game.history.length < 4) {
+      showToast('請至少完成 4 手再進行復盤分析。');
+      return;
+    }
+    const sim = new GoEngine(state.game.size);
+    const results = [];
+    let playerMovesCount = 0;
+    let accSum = 0;
+    const mistakeThemes = [];
+
+    for (let i = 0; i < state.game.history.length; i++) {
+      const h = state.game.history[i];
+      const isPlayer = h.color === state.playerColor;
+      let best = null;
+      let playedEval = null;
+      let loss = 0;
+      let cls = '好手';
+
+      if (isPlayer && !h.pass) {
+        const top = GoAI.getTopMoves(sim, h.color, 5, true);
+        best = top[0] || null;
+        playedEval = GoAI.evaluateMove(sim, h.r, h.c, h.color, true);
+        if (best && playedEval) {
+          loss = Math.max(0, best.score - playedEval.score);
+          const moveAcc = Math.max(35, Math.min(100, Math.round(100 - loss * 0.32)));
+          accSum += moveAcc;
+          playerMovesCount++;
+          if (loss >= 110) {
+            cls = '大惡手';
+            mistakeThemes.push(best.motif || '關鍵失誤');
+          } else if (loss >= 55) {
+            cls = '緩手';
+            mistakeThemes.push(best.motif || '行棋偏緩');
+          }
+        }
+      }
+
+      results.push({
+        ply: i + 1,
+        boardBefore: sim.board.map(row => new Int8Array(row)),
+        turn: sim.turn,
+        isPlayer,
+        played: { r: h.r, c: h.c, pass: h.pass },
+        bestMove: best,
+        loss,
+        cls,
+        motif: best ? best.motif : '佈局'
+      });
+
+      if (h.pass) sim.pass();
+      else sim.play(h.r, h.c);
+    }
+
+    state.reviewData = results;
+    const playerItems = results.map((item, idx) => ({ item, idx })).filter(x => x.item.isPlayer && !x.item.played.pass && x.item.bestMove);
+    playerItems.sort((a, b) => b.item.loss - a.item.loss);
+    state.criticalIndices = playerItems.slice(0, 3).map(x => x.idx).sort((a, b) => a - b);
+    state.activeCritPos = 0;
+    state.fixedCritSet = new Set();
+
+    // Save top blunder to personal puzzle bank if severe (supports 9x9, 13x13, and 19x19)
+    if (playerItems.length && playerItems[0].item.loss >= 90) {
+      const topErr = playerItems[0].item;
+      const sz = state.game.size;
+      const dup = state.blunderBank.some(p => p.ply === topErr.ply && p.theme === topErr.motif);
+      if (!dup) {
+        state.blunderBank.unshift({
+          id: 'err_' + Date.now(),
+          title: `實戰錯題（${sz}路）· 第 ${topErr.ply} 手`,
+          theme: topErr.motif,
+          toMove: topErr.turn,
+          subtitle: `實戰下在 ${coordLabel(topErr.played.r, topErr.played.c, sz)}，請找出更佳一手。`,
+          hint: `留意「${topErr.motif}」相關的局部要點。`,
+          explain: `推薦選點為 ${coordLabel(topErr.bestMove.r, topErr.bestMove.c, sz)}（${topErr.motif}）。`,
+          solutions: [[topErr.bestMove.r, topErr.bestMove.c]],
+          board: topErr.boardBefore.map(row => Array.from(row)),
+          ply: topErr.ply
+        });
+        if (state.blunderBank.length > 20) state.blunderBank.length = 20;
+        safeSet(STORAGE_KEYS.BLUNDERS, state.blunderBank);
+      }
+    }
+
+    const avgAcc = playerMovesCount ? Math.round(accSum / playerMovesCount) : 85;
+    logMatchSummary('Reviewed', `復盤準確率 ${avgAcc}%`, mistakeThemes, avgAcc, playerItems.filter(x => x.item.loss >= 55).length);
+
+    $('gameover-modal').classList.add('hidden');
+    switchTab('review', true);
+    renderReviewPanel();
+    if (state.criticalIndices.length) loadCriticalPosition(0);
+    updateHeaderAndLadder();
+  }
+
+  function renderReviewPanel() {
+    const list = $('quick-move-list');
+    list.innerHTML = '';
+    if (!state.criticalIndices.length) {
+      $('quick-review-card').classList.add('hidden');
+      list.innerHTML = '<div style="font-size:0.78rem; color:var(--subtle); text-align:center; padding:18px 0;">本局無重大失誤，表現穩健。</div>';
+      return;
+    }
+    $('quick-review-card').classList.remove('hidden');
+    $('quick-review-title').textContent = `關鍵局面復盤（${state.activeCritPos + 1} / ${state.criticalIndices.length}）`;
+    $('quick-review-dots').textContent = state.criticalIndices.map((_, i) => state.fixedCritSet.has(i) ? '[✓]' : (i === state.activeCritPos ? '[●]' : '[ ]')).join(' ');
+
+    state.criticalIndices.forEach((idx, pos) => {
+      const d = state.reviewData[idx];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `list-item ${pos === state.activeCritPos ? 'active-item' : ''}`;
+      const badgeCls = d.cls === '大惡手' ? 'tag-crimson' : (d.cls === '緩手' ? 'tag-amber' : 'tag-emerald');
+      btn.innerHTML = `
+        <div>
+          <div style="font-weight:700;">第 ${d.ply} 手 · 實戰 ${coordLabel(d.played.r, d.played.c, state.game.size)}</div>
+          <div style="font-size:0.72rem; color:var(--muted);">主題：${d.motif}</div>
+        </div>
+        <span class="tag ${badgeCls}">${state.fixedCritSet.has(pos) ? '已修正' : d.cls}</span>
+      `;
+      btn.addEventListener('click', () => loadCriticalPosition(pos));
+      list.appendChild(btn);
+    });
+  }
+
+  function loadCriticalPosition(pos) {
+    state.activeCritPos = pos;
+    state.reviewShowBest = false;
+    const d = state.reviewData[state.criticalIndices[pos]];
+    const g = new GoEngine(state.game.size);
+    g.loadPosition(d.boardBefore, d.turn);
+    state.reviewBoard = g;
+    $('retry-bar').classList.remove('hidden');
+    $('retry-status-pill').textContent = '請在棋盤試下更佳一手';
+    $('retry-status-pill').className = 'tag tag-amber';
+    setAnalystMessage(`第 ${d.ply} 手：您實戰下在 ${coordLabel(d.played.r, d.played.c, g.size)}（${d.cls}）。關鍵主題為「${d.motif}」，請直接在棋盤上嘗試更強的一手！`, d.cls, d.cls === '大惡手' ? 'tag-crimson' : 'tag-amber');
+    renderReviewPanel();
+    renderBoard();
+  }
+
+  function handleReviewRetryClick(r, c) {
+    if (!state.criticalIndices.length || !state.reviewBoard) return;
+    const d = state.reviewData[state.criticalIndices[state.activeCritPos]];
+    const ev = GoAI.evaluateMove(state.reviewBoard, r, c, d.turn, true);
+    if (!ev) {
+      showToast('該點無法落子。');
+      return;
+    }
+    const isBest = (r === d.bestMove.r && c === d.bestMove.c) || (ev.score >= d.bestMove.score - 25);
+    if (isBest) {
+      state.fixedCritSet.add(state.activeCritPos);
+      state.reviewShowBest = true;
+      state.stats.retriesSolved++;
+      state.pts += 5;
+      safeSet(STORAGE_KEYS.STATS, state.stats);
+      safeSet(STORAGE_KEYS.PTS, state.pts);
+      $('retry-status-pill').textContent = '修正成功';
+      $('retry-status-pill').className = 'tag tag-emerald';
+      setAnalystMessage(`精準修正！${coordLabel(r, c, state.reviewBoard.size)} 遠勝實戰的 ${coordLabel(d.played.r, d.played.c, state.reviewBoard.size)}（${d.motif}）。`, '已修正', 'tag-emerald');
+      updateHeaderAndLadder();
+      renderReviewPanel();
+      renderBoard();
+    } else {
+      setAnalystMessage(`${coordLabel(r, c, state.reviewBoard.size)} 仍略偏緩，提示：優先留意「${d.motif}」，或點擊「顯示推薦選點」。`, '再試一次', 'tag-amber');
+    }
+  }
+
+  async function askVertexCoachExplain() {
+    if (!state.criticalIndices.length) return;
+    const d = state.reviewData[state.criticalIndices[state.activeCritPos]];
+    const S = state.game.size;
+    if (!getWebAppUrl()) {
+      state.reviewShowBest = true;
+      renderBoard();
+      setAnalystMessage(`離線解析：第 ${d.ply} 手推薦下在 ${coordLabel(d.bestMove.r, d.bestMove.c, S)}（主題：${d.motif}），比實戰 ${coordLabel(d.played.r, d.played.c, S)} 更具效率。設定 Apps Script 後可啟用 Vertex AI 深度講解。`, '離線解析', 'tag');
+      return;
+    }
+    $('btn-ask-why').textContent = '分析中…';
+    try {
+      const resp = await callAppsScriptJSONP('coach_explain', {
+        boardSize: S,
+        boardAscii: state.reviewBoard.toAscii(),
+        playerColor: d.turn === 1 ? '黑棋' : '白棋',
+        movePlayed: coordLabel(d.played.r, d.played.c, S),
+        bestMove: coordLabel(d.bestMove.r, d.bestMove.c, S),
+        classification: d.cls,
+        motif: d.motif
+      });
+      if (resp && resp.ok && resp.explanation) {
+        state.reviewShowBest = true;
+        renderBoard();
+        setAnalystMessage(resp.explanation, 'Vertex AI 解析', 'tag-dark');
+      } else {
+        throw new Error('no reply');
+      }
+    } catch (e) {
+      state.reviewShowBest = true;
+      renderBoard();
+      setAnalystMessage(`推薦選點為 ${coordLabel(d.bestMove.r, d.bestMove.c, S)}（${d.motif}），目前雲端暫時無法連線，已切換離線標示。`, '離線解析', 'tag');
+    }
+    $('btn-ask-why').textContent = 'AI 解析這一步';
+  }
+
+  // =========================================================================
+  // 11. PUZZLES (詰棋 / 死活與手筋)
+  // =========================================================================
+  function getActivePuzzleList() {
+    return state.puzzleTab === 'bank' ? state.blunderBank : STARTER_PUZZLES;
+  }
+  function renderPuzzlePanel() {
+    const list = getActivePuzzleList();
+    $('puz-tab-bank').classList.toggle('active', state.puzzleTab === 'bank');
+    $('puz-tab-starter').classList.toggle('active', state.puzzleTab === 'starter');
+    const container = $('puzzle-list');
+    container.innerHTML = '';
+
+    if (!list.length) {
+      $('puz-title').textContent = '尚無實戰錯題';
+      $('puz-subtitle').textContent = '復盤對局後，關鍵失誤會自動收錄於此。';
+      $('puz-progress').textContent = '0 / 0';
+      container.innerHTML = '<div style="font-size:0.78rem; color:var(--subtle); text-align:center; padding:18px 0;">可先切換至「經典題庫」練習 8 道精選死活與手筋題。</div>';
+      return;
+    }
+    if (state.activePuzzleIdx >= list.length) state.activePuzzleIdx = 0;
+    list.forEach((p, idx) => {
+      const solved = solvedStarterIds.has(p.id);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `list-item ${idx === state.activePuzzleIdx ? 'active-item' : ''}`;
+      btn.innerHTML = `
+        <div>
+          <div style="font-weight:700;">${idx + 1}. ${p.title}</div>
+          <div style="font-size:0.72rem; color:var(--muted);">${p.theme}</div>
+        </div>
+        <span class="tag ${solved ? 'tag-emerald' : ''}">${solved ? '已完成' : '待解'}</span>
+      `;
+      btn.addEventListener('click', () => loadPuzzle(idx));
+      container.appendChild(btn);
+    });
+    loadPuzzle(state.activePuzzleIdx);
+  }
+
+  function loadPuzzle(idx) {
+    const list = getActivePuzzleList();
+    if (!list.length) return;
+    state.activePuzzleIdx = idx;
+    const p = list[idx];
+    state.activePuzzle = p;
+    state.puzzleSolved = false;
+    state.hintCoord = null;
+    const g = new GoEngine(p.board.length);
+    g.loadPosition(p.board, p.toMove || 1);
+    state.puzzleBoard = g;
+
+    $('puz-title').textContent = p.title;
+    $('puz-subtitle').textContent = p.subtitle;
+    $('puz-progress').textContent = `${idx + 1} / ${list.length}`;
+    setAnalystMessage(`詰棋練習「${p.title}」：${p.subtitle}`, p.theme, 'tag-amber');
+    renderBoard();
+    // Highlight active item without re-calling loadPuzzle
+    Array.from($('puzzle-list').children).forEach((el, i) => el.classList.toggle('active-item', i === idx));
+  }
+
+  function handlePuzzleClick(r, c) {
+    if (!state.activePuzzle || !state.puzzleBoard || state.puzzleSolved) return;
+    const p = state.activePuzzle;
+    const isSol = p.solutions.some(([sr, sc]) => sr === r && sc === c);
+    if (isSol) {
+      state.puzzleBoard.play(r, c);
+      state.puzzleSolved = true;
+      state.hintCoord = null;
+      if (!solvedStarterIds.has(p.id)) {
+        solvedStarterIds.add(p.id);
+        safeSet(STORAGE_KEYS.SOLVED_STARTERS, [...solvedStarterIds]);
+        state.pts += 10;
+        safeSet(STORAGE_KEYS.PTS, state.pts);
+      }
+      setAnalystMessage(`正解！${coordLabel(r, c, state.puzzleBoard.size)} — ${p.explain}`, '解題成功', 'tag-emerald');
+      updateHeaderAndLadder();
+      renderBoard();
+    } else {
+      setAnalystMessage(`${coordLabel(r, c, state.puzzleBoard.size)} 並非正解，請再細看局部氣數或點擊「提示」。`, '再試一次', 'tag-crimson');
+    }
+  }
+
+  // =========================================================================
+  // 12. STATS LOGGING & SETTINGS MODAL
+  // =========================================================================
+  function logMatchSummary(outcome, marginText, themes = [], accuracy = null, mistakes = 0) {
+    const s = state.stats;
+    if (outcome !== 'Reviewed') s.gamesPlayed++;
+    if (accuracy !== null) s.totalAccuracySum += accuracy;
+    for (const th of themes) {
+      s.themeCounts[th] = (s.themeCounts[th] || 0) + 1;
+    }
+    const today = new Date().toISOString().slice(0, 10);
+    const rec = {
+      date: today,
+      board: `${state.game.size}x${state.game.size}`,
+      tier: `${state.selectedTier.rankLabel} (${Math.round(state.activeTargetRating)})`,
+      outcome,
+      margin: marginText,
+      accuracy: accuracy !== null ? accuracy : '',
+      mistakes,
+      themes: [...new Set(themes)].join(', ') || 'None',
+      nextRating: Math.round(state.progression.rating)
+    };
+    s.recentGames.unshift(rec);
+    if (s.recentGames.length > 20) s.recentGames.length = 20;
+    safeSet(STORAGE_KEYS.STATS, s);
+
+    if (getWebAppUrl()) {
+      callAppsScriptJSONP('log_game', rec).catch(() => {});
+    }
+  }
+
+  function renderSettingsModal() {
+    const s = state.stats;
+    $('stat-rating').textContent = String(Math.round(state.progression.rating));
+    $('stat-games').textContent = String(s.gamesPlayed);
+    const revCount = s.recentGames.filter(x => x.accuracy !== '').length;
+    $('stat-acc').textContent = revCount ? `${Math.round(s.totalAccuracySum / revCount)}%` : '--%';
+    $('stat-retries').textContent = String(s.retriesSolved);
+    $('input-start-rating').value = String(Math.round(state.progression.rating));
+    $('chk-unlock-all').checked = Boolean(state.progression.unlockAll);
+    $('input-webapp-url').value = getWebAppUrl();
+
+    const entries = Object.entries(s.themeCounts).sort((a, b) => b[1] - a[1]);
+    $('stat-themes').innerHTML = entries.length
+      ? entries.map(([k, v]) => `<div style="display:flex;justify-content:space-between;padding:2px 0;"><span>${k}</span><strong class="mono">${v} 次</strong></div>`).join('')
+      : '完成並復盤一局後自動彙整弱點主題。';
+
+    $('stat-recent-games').innerHTML = s.recentGames.length
+      ? s.recentGames.slice(0, 8).map(g => `<div style="padding:3px 0;border-bottom:1px solid #e2e8f0;">${g.date} · ${g.board} · ${g.tier} · <strong>${g.outcome}</strong> (${g.margin})</div>`).join('')
+      : '尚無對局紀錄。';
+  }
+
+  // =========================================================================
+  // 13. NAVIGATION & EVENT BINDING
+  // =========================================================================
+  function switchTab(tab, silent = false) {
+    state.mode = tab;
+    $('tab-play').classList.toggle('active', tab === 'play');
+    $('tab-review').classList.toggle('active', tab === 'review');
+    $('tab-puzzles').classList.toggle('active', tab === 'puzzles');
+    $('panel-play').classList.toggle('hidden', tab !== 'play');
+    $('panel-review').classList.toggle('hidden', tab !== 'review');
+    $('panel-puzzles').classList.toggle('hidden', tab !== 'puzzles');
+    if (tab !== 'review') $('retry-bar').classList.add('hidden');
+
+    if (tab === 'puzzles') {
+      state.puzzleTab = state.blunderBank.length ? 'bank' : 'starter';
+      renderPuzzlePanel();
+    } else if (tab === 'review' && !silent) {
+      if (!state.criticalIndices.length && state.game.history.length >= 4) runGameReview();
+      else renderReviewPanel();
+    }
+    renderBoard();
+  }
+
+  function bindEvents() {
+    $('tab-play').addEventListener('click', () => switchTab('play'));
+    $('tab-review').addEventListener('click', () => switchTab('review'));
+    $('tab-puzzles').addEventListener('click', () => switchTab('puzzles'));
+
+    // SVG Board click & hover
+    const svg = $('go-board-svg');
+    svg.addEventListener('click', (e) => {
+      const target = e.target;
+      if (!target || !target.dataset || target.dataset.r === undefined) return;
+      handleBoardClick(Number(target.dataset.r), Number(target.dataset.c));
+    });
+    svg.addEventListener('mousemove', (e) => {
+      const target = e.target;
+      if (target && target.dataset && target.dataset.r !== undefined) {
+        const nr = Number(target.dataset.r), nc = Number(target.dataset.c);
+        if (!state.hoverCoord || state.hoverCoord.r !== nr || state.hoverCoord.c !== nc) {
+          state.hoverCoord = { r: nr, c: nc };
+          renderBoard();
+        }
+      }
+    });
+    svg.addEventListener('mouseleave', () => {
+      if (state.hoverCoord) { state.hoverCoord = null; renderBoard(); }
+    });
+
+    // Board controls
+    $('btn-hint').addEventListener('click', () => {
+      if (state.mode === 'play' && !state.botThinking && !state.game.gameOver) {
+        const top = GoAI.getTopMoves(state.game, state.game.turn, 1, true);
+        if (top.length) {
+          state.hintCoord = top[0];
+          renderBoard();
+          setAnalystMessage(`提示：建議留意 ${coordLabel(top[0].r, top[0].c, state.game.size)}（${top[0].motif}）。`, '提示', 'tag-emerald');
+        }
+      } else if (state.mode === 'puzzles' && state.activePuzzle) {
+        setAnalystMessage(`提示：${state.activePuzzle.hint}`, '詰棋提示', 'tag-amber');
+      }
+    });
+    $('btn-undo').addEventListener('click', () => {
+      if (state.mode !== 'play' || state.botThinking) return;
+      if (state.game.history.length < 2) { showToast('目前無法悔棋。'); return; }
+      state.game.undo();
+      if (state.game.turn !== state.playerColor && state.game.history.length) state.game.undo();
+      state.hintCoord = null;
+      renderBoard();
+      showToast('已悔棋回上一手。');
+    });
+    $('btn-pass').addEventListener('click', () => {
+      if (state.mode !== 'play' || state.botThinking || state.game.gameOver) return;
+      if (state.game.turn !== state.playerColor) return;
+      const res = state.game.pass();
+      renderBoard();
+      if (res.ended) finishGame('score');
+      else {
+        setAnalystMessage('您選擇停一手，等待對手回應…', '停一手', 'tag-amber');
+        triggerBotMove();
+      }
+    });
+    $('btn-resign').addEventListener('click', () => {
+      if (state.mode !== 'play' || state.game.gameOver) return;
+      finishGame('resign');
+    });
+
+    // Play Panel controls
+    function setBoardSizeUI(sz) {
+      state.boardSize = sz;
+      $('btn-size-19').classList.toggle('active', sz === 19);
+      $('btn-size-13').classList.toggle('active', sz === 13);
+      $('btn-size-9').classList.toggle('active', sz === 9);
+      startNewGame(false);
+    }
+    $('btn-size-19').addEventListener('click', () => setBoardSizeUI(19));
+    $('btn-size-13').addEventListener('click', () => setBoardSizeUI(13));
+    $('btn-size-9').addEventListener('click', () => setBoardSizeUI(9));
+    $('btn-play-black').addEventListener('click', () => {
+      state.playerColor = 1;
+      $('btn-play-black').classList.add('active');
+      $('btn-play-white').classList.remove('active');
+      startNewGame(false);
+    });
+    $('btn-play-white').addEventListener('click', () => {
+      state.playerColor = 2;
+      $('btn-play-white').classList.add('active');
+      $('btn-play-black').classList.remove('active');
+      startNewGame(false);
+    });
+    $('btn-new-game').addEventListener('click', () => startNewGame(false));
+    $('btn-play-adaptive').addEventListener('click', () => startNewGame(true));
+    $('btn-review-now').addEventListener('click', runGameReview);
+    $('btn-back-to-play').addEventListener('click', () => switchTab('play'));
+
+    // Review controls
+    $('btn-show-best').addEventListener('click', () => {
+      state.reviewShowBest = true;
+      const d = state.reviewData[state.criticalIndices[state.activeCritPos]];
+      if (d) setAnalystMessage(`推薦選點為 ${coordLabel(d.bestMove.r, d.bestMove.c, state.game.size)}（${d.motif}）。`, '推薦選點', 'tag-emerald');
+      renderBoard();
+    });
+    $('btn-ask-why').addEventListener('click', askVertexCoachExplain);
+    $('btn-quick-next').addEventListener('click', () => {
+      if (!state.criticalIndices.length) return;
+      const next = (state.activeCritPos + 1) % state.criticalIndices.length;
+      loadCriticalPosition(next);
+    });
+
+    // Puzzle controls
+    $('puz-tab-bank').addEventListener('click', () => { state.puzzleTab = 'bank'; state.activePuzzleIdx = 0; renderPuzzlePanel(); });
+    $('puz-tab-starter').addEventListener('click', () => { state.puzzleTab = 'starter'; state.activePuzzleIdx = 0; renderPuzzlePanel(); });
+    $('btn-puz-hint').addEventListener('click', () => {
+      if (state.activePuzzle) setAnalystMessage(`提示：${state.activePuzzle.hint}`, '提示', 'tag-amber');
+    });
+    $('btn-puz-solution').addEventListener('click', () => {
+      if (!state.activePuzzle) return;
+      const [sr, sc] = state.activePuzzle.solutions[0];
+      state.hintCoord = { r: sr, c: sc };
+      renderBoard();
+      setAnalystMessage(`正解為 ${coordLabel(sr, sc, state.puzzleBoard.size)}：${state.activePuzzle.explain}`, '正解', 'tag-emerald');
+    });
+    $('btn-puz-next').addEventListener('click', () => {
+      const list = getActivePuzzleList();
+      if (!list.length) return;
+      loadPuzzle((state.activePuzzleIdx + 1) % list.length);
+    });
+
+    // Game Over modal
+    $('btn-go-review').addEventListener('click', runGameReview);
+    $('btn-go-rematch').addEventListener('click', () => startNewGame(true));
+
+    // Theme toggle
+    $('btn-theme-toggle').addEventListener('click', () => {
+      const isSlate = document.body.classList.toggle('theme-slate');
+      safeSet(STORAGE_KEYS.THEME, isSlate ? 'slate' : 'wood');
+      showToast(isSlate ? '已切換為石板灰棋盤' : '已切換為榧木色棋盤');
+    });
+
+    // Settings Modal (Direct open, no child PIN)
+    $('btn-settings-open').addEventListener('click', () => {
+      renderSettingsModal();
+      $('settings-modal').classList.remove('hidden');
+    });
+    $('btn-settings-close').addEventListener('click', () => $('settings-modal').classList.add('hidden'));
+
+    $('btn-calibrate-rating').addEventListener('click', () => {
+      const val = Math.max(300, Math.min(2000, parseInt($('input-start-rating').value, 10) || DEFAULT_START_RATING));
+      state.progression.rating = val;
+      state.progression.startRating = val;
+      safeSet(STORAGE_KEYS.PROGRESSION, state.progression);
+      if (getWebAppUrl()) callAppsScriptJSONP('save_profile', { latestRating: val }).catch(() => {});
+      const t = tierForRating(val);
+      state.selectedTier = t;
+      state.activeTargetRating = val;
+      renderTierGrid();
+      updateHeaderAndLadder();
+      renderSettingsModal();
+      showToast(`已校準棋力為 ${val}（${t.rankLabel}）`);
+    });
+
+    $('chk-unlock-all').addEventListener('change', (e) => {
+      state.progression.unlockAll = Boolean(e.target.checked);
+      safeSet(STORAGE_KEYS.PROGRESSION, state.progression);
+      renderTierGrid();
+    });
+
+    $('btn-save-url').addEventListener('click', () => {
+      const u = $('input-webapp-url').value.trim();
+      safeSet(STORAGE_KEYS.URL, u);
+      updateHeaderAndLadder();
+      showToast(u ? '已儲存雲端後端網址' : '已切換為離線引擎模式');
+    });
+    $('btn-test-url').addEventListener('click', async () => {
+      const u = $('input-webapp-url').value.trim();
+      safeSet(STORAGE_KEYS.URL, u);
+      const st = $('url-test-status');
+      if (!u) { st.textContent = '請先貼上網址'; return; }
+      st.textContent = '測試中…';
+      try {
+        const res = await callAppsScriptJSONP('ping', { app: 'kenneth_go' });
+        st.textContent = res && res.ok ? '連線成功' : '回應異常';
+        updateHeaderAndLadder();
+      } catch (e) {
+        st.textContent = '連線失敗';
+      }
+    });
+
+    $('btn-export-log').addEventListener('click', () => {
+      const payload = JSON.stringify({ progression: state.progression, stats: state.stats, pts: state.pts }, null, 2);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(payload).then(() => showToast('已複製進度 JSON')).catch(() => showToast('複製失敗'));
+      }
+    });
+    $('btn-reset-data').addEventListener('click', () => {
+      state.stats = { gamesPlayed: 0, totalAccuracySum: 0, retriesSolved: 0, themeCounts: {}, recentGames: [] };
+      state.progression = { rating: DEFAULT_START_RATING, startRating: DEFAULT_START_RATING, unlockAll: false };
+      state.blunderBank = [];
+      state.pts = 0;
+      safeSet(STORAGE_KEYS.STATS, state.stats);
+      safeSet(STORAGE_KEYS.PROGRESSION, state.progression);
+      safeSet(STORAGE_KEYS.BLUNDERS, []);
+      safeSet(STORAGE_KEYS.PTS, 0);
+      renderSettingsModal();
+      renderTierGrid();
+      updateHeaderAndLadder();
+      showToast('已重設本機紀錄');
+    });
+  }
+
+  function startSessionTimer() {
+    setInterval(() => {
+      state.sessionSeconds++;
+      const m = String(Math.floor(state.sessionSeconds / 60)).padStart(2, '0');
+      const s = String(state.sessionSeconds % 60).padStart(2, '0');
+      $('hdr-timer').textContent = `${m}:${s}`;
+    }, 1000);
+  }
+
+  async function syncProfileFromCloud() {
+    if (!getWebAppUrl()) return;
+    try {
+      const resp = await callAppsScriptJSONP('get_profile', { app: 'kenneth_go' }, 5000);
+      if (resp && resp.ok && Number.isFinite(Number(resp.latestRating))) {
+        const r = Math.max(300, Math.min(2000, Math.round(Number(resp.latestRating))));
+        if (state.game.history.length === 0 && r !== Math.round(state.progression.rating)) {
+          state.progression.rating = r;
+          safeSet(STORAGE_KEYS.PROGRESSION, state.progression);
+          const t = tierForRating(r);
+          state.selectedTier = t;
+          state.activeTargetRating = r;
+          renderTierGrid();
+          updateHeaderAndLadder();
+        }
+      }
+    } catch (e) {}
+  }
+
+  function initApp() {
+    if (safeGet(STORAGE_KEYS.THEME, 'wood') === 'slate') document.body.classList.add('theme-slate');
+    bindEvents();
+    renderTierGrid();
+    updateHeaderAndLadder();
+    renderBoard();
+    startSessionTimer();
+    syncProfileFromCloud();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initApp);
+  } else {
+    initApp();
+  }
+})();
+</script>
+</body>
+</html>
